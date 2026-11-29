@@ -7284,7 +7284,7 @@ table.scores td{border-color:var(--border);}
     var ini=o.name.split(' ').map(function(s){ return s[0]||''; }).join('').slice(0,2).toUpperCase();
     return '<div class="cl-top"><button type="button" class="btn small" data-clback>← Clients</button><div class="cl-ava">'+esc(ini)+'</div><div><h1 style="margin:0">'+esc(o.name)+'</h1><div class="sub">'+[o.week?'Week '+o.week:null, o.phase||null, o.goal||null, o.start!=null?'started '+fmtD(o.start):null].filter(Boolean).map(esc).join(' · ')+'</div></div>'+
       '<span class="cl-st '+o.status+'">'+SLABEL[o.status]+'</span>'+
-      '<div class="cl-seg" role="group" aria-label="View"><button type="button" data-clmode="overview" aria-pressed="'+(mode==='overview')+'">Overview</button><button type="button" data-clmode="loom" aria-pressed="'+(mode==='loom')+'">Loom prep</button><button type="button" data-clmode="photos" aria-pressed="'+(mode==='photos')+'">Photos</button><button type="button" data-clreview>Loom review ↗</button><button type="button" data-clshare>Screenshare ↗</button><button type="button" data-clweek>Weekly ↗</button><button type="button" data-clreport>Monthly ↗</button></div></div>';
+      '<div class="cl-seg" role="group" aria-label="View"><button type="button" data-clmode="overview" aria-pressed="'+(mode==='overview')+'">Overview</button><button type="button" data-clmode="photos" aria-pressed="'+(mode==='photos')+'">Photos</button><button type="button" class="primary" data-clreview>Loom review ↗</button><button type="button" data-clweek>Weekly ↗</button><button type="button" data-clreport>Monthly ↗</button></div></div>';
   }
   function kpiRow(o){
     return '<div class="kpis">'+
@@ -7768,7 +7768,7 @@ table.scores td{border-color:var(--border);}
     if(!row){ openId=null; $('clRoster').hidden=false; el.hidden=true; renderRoster(); return; }
     var o=model(row);
     $('clRoster').hidden=true; el.hidden=false;
-    el.innerHTML=profileHead(o)+(mode==='loom'?renderLoom(o):mode==='photos'?renderPhotos(o):renderOverview(o));
+    el.innerHTML=profileHead(o)+(mode==='photos'?renderPhotos(o):renderOverview(o));
     if(mode==='photos'){ phApply('L'); phApply('R'); }
   }
   function renderShare(){
@@ -7820,7 +7820,7 @@ table.scores td{border-color:var(--border);}
     });
   }
   /* Check-in replies → this client's Loom prep. */
-  window.hqOpenClientLoom=function(id){ var b=$('tabClients'); if(b) b.click(); openId=id; mode='loom'; if(loaded) render(); window.scrollTo(0,0); };
+  window.hqOpenClientLoom=function(id){ var b=$('tabClients'); if(b) b.click(); openId=id; mode='overview'; if(loaded){ render(); var r=rvRow(); if(r&&r.data.review) renderReview(); } window.scrollTo(0,0); };
   document.addEventListener('click', function(e){
     var t=e.target.closest ? e.target : e.target.parentElement; if(!t || !t.closest) return;
     var o=t.closest('[data-clopen]'); if(o){ openId=o.getAttribute('data-clopen'); mode='overview'; render(); window.scrollTo(0,0); return; }
