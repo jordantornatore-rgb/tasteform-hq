@@ -2053,7 +2053,7 @@ table.scores td{border-color:var(--border);}
           <div class="range" role="group" aria-label="Date range"><label class="field"><span>From</span><input type="date" id="trendFrom" class="input"></label><label class="field"><span>To</span><input type="date" id="trendTo" class="input"></label></div>
         </div>
         <div class="trend-toggles" id="trendToggles"></div>
-        <div class="tchart" id="trendChartWrap"><svg id="trendSvg" viewBox="0 0 600 220" preserveAspectRatio="none" role="img" aria-label="Trend lines"></svg></div>
+        <div class="tchart" id="trendChartWrap"><svg id="trendSvg" viewBox="0 0 600 220" role="img" aria-label="Trend lines"></svg></div>
         <div class="f-note" id="trendNote"></div>
         <details class="tv"><summary>Show as table</summary><div class="table-wrap"><table class="scores"><thead><tr><th>Day</th><th class="num">Outreaches</th><th class="num">Replies</th><th class="num">New conversations</th><th class="num">Calls booked</th></tr></thead><tbody id="trendTable"></tbody></table></div></details>
       </div>
@@ -7689,10 +7689,10 @@ table.scores td{border-color:var(--border);}
     var d=rvData(); if(!d) return; var R=d.R, e=rvE, A=rvA;
     var css=RV_BASE+'main{max-width:680px;margin:0 auto;padding:34px 24px 90px}h1{font-size:40px;margin:10px 0 4px}.dt{color:#A89A86;margin:0 0 10px}'+
       '.s{display:grid;grid-template-columns:44px 1fr;gap:0 12px;padding:22px 0;border-top:1px solid #3A2F24}.s .n{font-size:34px;color:#C49A6C}.s h2{font-size:24px;margin:2px 0 10px}'+
-      'ul{margin:0;padding-left:1.1em;color:#D9D2C2}li{margin:5px 0}h3{font:700 13px "Open Sans",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#A89A86;margin:14px 0 4px}';
+      'ul{margin:0;padding-left:1.1em;color:#D9D2C2}li{margin:5px 0}h3{font:700 13px "Open Sans",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#A89A86;margin:14px 0 4px}.ins{margin-top:14px;padding:10px 14px 12px;background:#1E1913;border-left:3px solid #C49A6C;border-radius:4px}.ins h3{margin:0 0 4px;color:#C49A6C}.ins ul{color:#F2F1E8}';
     var body='<main><div class="mk">TASTEFORM · NOTES</div><h1 class="A">'+e(d.nm)+'\'s check-in</h1><p class="dt">'+e(R.dateLabel||'')+'</p>'+
       R.sections.map(function(x,i){ return '<div class="s"><div class="A n">'+(i+1)+'</div><div><h2 class="A">'+e(x.title)+'</h2>'+(A(x.points).length?'<ul>'+A(x.points).map(function(p){ return '<li>'+e(p)+'</li>'; }).join('')+'</ul>':'')+
-        (A(x.questions).length?'<h3>Questions</h3><ul>'+A(x.questions).map(function(p){ return '<li>'+e(p)+'</li>'; }).join('')+'</ul>':'')+'</div></div>'; }).join('')+'</main>';
+        (A(x.insight).length?'<div class="ins"><h3>Insight</h3><ul>'+A(x.insight).map(function(p){ return '<li>'+e(p)+'</li>'; }).join('')+'</ul></div>':'')+(A(x.questions).length?'<h3>Questions</h3><ul>'+A(x.questions).map(function(p){ return '<li>'+e(p)+'</li>'; }).join('')+'</ul>':'')+'</div></div>'; }).join('')+'</main>';
     rvWin('tfLoomNotes_'+d.row.id, '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Notes · '+e(d.nm)+'</title>'+RV_FONT+'<style>'+css+'</style></head><body>'+body+'</body></html>');
   }
   function openReviewGraphic(){
@@ -7706,11 +7706,13 @@ table.scores td{border-color:var(--border);}
       '.rows{display:grid;grid-template-columns:1fr auto auto 70px;gap:0;font-size:22px;margin-top:6px}.rows div{padding:14px 0;border-bottom:1px solid #2E2419;white-space:nowrap}.rows .w{text-align:right;color:#D9D2C2;padding-left:22px}.rows .c{padding-left:22px}.rows .c{text-align:right;font-weight:800;color:#C49A6C}.rows .s2{color:#E9A07F}'+
       '.pb{font-family:Anton,Impact,sans-serif;font-size:20px;color:#0F0D0B;background:#C49A6C;border-radius:4px;padding:3px 7px;justify-self:end;align-self:center}.rows .t{text-align:right}'+
       '.days{display:grid;grid-template-columns:150px 1fr;font-size:26px}.days div{padding:15px 0;border-bottom:1px solid #2E2419}.days .d{font-family:Anton,Impact,sans-serif;font-size:30px;color:#A89A86}.days .t{font-weight:700}.days .e{font-weight:700;color:#C49A6C}.days .r{color:#6F6455}'+
-      '.na{font-family:Anton,Impact,sans-serif;font-size:130px;color:#543F2C;line-height:1}'+
+      '.na{font-family:Anton,Impact,sans-serif;font-size:130px;color:#543F2C;line-height:1}'+'.tr{display:block;width:100%;height:auto;margin-top:34px;overflow:visible}.tr .tv{font:700 17px "Open Sans",sans-serif;fill:#D9D2C2}.tr .tv.l{fill:#F2F1E8;font-size:20px}.tr .tl{font:600 14px "Open Sans",sans-serif;fill:#8F8272}.trn{color:#A89A86;font-size:16px;margin-top:6px}'+
       '@media(max-width:640px){.rows{font-size:16px}.days{grid-template-columns:100px 1fr;font-size:19px}}';
     var vis=function(v){ v=v||{}; var h='';
       if(v.na) h+='<div class="na">N/A</div>';
       if(v.big) h+='<div class="A big">'+e(v.big.v)+'<small>'+e(v.big.u)+'</small></div>'+(v.big.sub?'<div class="sub">'+e(v.big.sub)+'</div>':'');
+      if(A(v.trend).length>1){ var T=A(v.trend), vals=T.map(function(x){ return +x[1]; }), mn=Math.min.apply(null,vals), mx=Math.max.apply(null,vals), pad=(mx-mn)*0.15||0.5; mn-=pad; mx+=pad; var W=860,H=260,L=10,Rr=10,Tp=34,B=40, X=function(i){ return L+i*(W-L-Rr)/(T.length-1); }, Y=function(val){ return Tp+(mx-val)/(mx-mn)*(H-Tp-B); };
+        h+='<svg class="tr" viewBox="0 0 '+W+' '+H+'"><polyline fill="none" stroke="#C49A6C" stroke-width="3" points="'+T.map(function(x,i){ return X(i)+','+Y(+x[1]); }).join(' ')+'"/>'+T.map(function(x,i){ var last=i===T.length-1; return '<circle cx="'+X(i)+'" cy="'+Y(+x[1])+'" r="'+(last?7:4.5)+'" fill="'+(last?'#F2F1E8':'#C49A6C')+'"/><text x="'+X(i)+'" y="'+(Y(+x[1])-14)+'" text-anchor="'+(i===0?'start':last?'end':'middle')+'" class="tv'+(last?' l':'')+'">'+e(x[1])+'</text><text x="'+X(i)+'" y="'+(H-10)+'" text-anchor="'+(i===0?'start':last?'end':'middle')+'" class="tl">'+e(x[0])+'</text>'; }).join('')+'</svg>'+(v.trendNote?'<div class="trn">'+e(v.trendNote)+'</div>':''); }
       if(A(v.list).length) h+='<ul class="hl">'+A(v.list).map(function(x){ return '<li>'+e(x)+'</li>'; }).join('')+'</ul>';
       if(A(v.stats).length) h+='<div class="st">'+A(v.stats).map(function(x){ return '<div><b>'+e(x[0])+'</b><span>'+e(x[1])+'</span></div>'; }).join('')+'</div>';
       if(A(v.rows).length) h+='<div class="rows">'+A(v.rows).map(function(x){ return '<div>'+e(x[0])+'</div><div class="w">'+e(x[1])+'</div><div class="c'+(x[3]?' s2':'')+'">'+e(x[2])+'</div><div class="t">'+(x[4]?'<span class="pb">'+e(x[4])+'</span>':'')+'</div>'; }).join('')+'</div>';
