@@ -7024,7 +7024,7 @@ table.scores td{border-color:var(--border);}
       return '<div class="ck-row"><div class="ck-main"><div class="ck-name">'+esc(r.client_name)+'</div>'+(meta?'<div class="ck-meta">'+esc(meta)+'</div>':'')+
         (r.points?'<div class="ck-pts">'+esc(r.points)+'</div>':'')+
         (keys.length?'<details class="ck-ans"><summary>Their check-in answers</summary><dl>'+keys.map(function(k){ return '<dt>'+esc(k)+'</dt><dd>'+esc(ans[k])+'</dd>'; }).join('')+'</dl></details>':'')+
-        (r.member_id?'<div class="ck-prep"><button type="button" class="btn" data-ckprep="'+esc(r.member_id)+'">Loom prep + record mode ↗</button></div>':'')+
+        (r.member_id?'<div class="ck-prep"><button type="button" class="btn" data-ckprep="'+esc(r.member_id)+'">Loom review ↗</button></div>':'')+
         '<div class="ck-send"><input class="input" type="url" placeholder="Paste the Loom link (or put it in 1FIT\'s Video link)" data-ckloom="'+esc(r.id)+'" autocomplete="off"><button type="button" class="btn primary" data-cksend="'+esc(r.id)+'" disabled>Send</button><button type="button" class="btn" data-ckskip="'+esc(r.id)+'" title="No Loom for this one">Skip</button></div></div></div>';
     }).join('');
   }
