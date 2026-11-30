@@ -1665,6 +1665,48 @@ table.scores td{border-color:var(--border);}
 .pl-row .r small{font-family:'Open Sans',sans-serif;font-size:11px;font-weight:700;letter-spacing:.04em;}
 .pl-row .go{font-family:'Open Sans',sans-serif;font-size:18px;margin-left:6px;}
 @media (max-width:760px){ html{scroll-padding-bottom:96px;scroll-padding-top:64px;} .sb-title{overflow:hidden;} .sb-title > span:first-child{font-size:18px;overflow:hidden;text-overflow:ellipsis;} .sb-date{display:none;} .pl-card .v{font-size:42px;} .pl-card{min-height:0;padding:16px;} .pl-plan{padding:18px;} .pl-row{padding:12px 16px;} .pl-row .r{font-size:20px;} .statusbar{padding:12px 16px;} }
+/* ===== Content Engine, clean pass (30 Nov 2026) ===== */
+#ceViewSeg .x{display:none;} #ceViewSeg.all .x,#ceViewSeg .x[aria-pressed="true"]{display:inline-flex;align-items:center;} #ceSub:empty{display:none;}
+#viewContent .ce-sheet-head h2,#ceSheet .ce-sheet-head h2{color:var(--text);font-size:20px;line-height:1.25;letter-spacing:0;text-transform:none;font-weight:700;}
+.ce-headline{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px;}
+.ce-hero{display:flex;flex-direction:column;gap:12px;}
+.ce-hero-2{display:grid;grid-template-columns:minmax(0,240px) minmax(0,1fr);gap:20px;align-items:start;}
+.ce-hero-2 .ce-video{max-width:none;max-height:none;}
+.ce-hero-side{display:flex;flex-direction:column;gap:10px;min-width:0;}
+.ce-hero-line{font-size:var(--t-l);} .ce-hk{font-size:var(--t-s);color:var(--muted);margin-bottom:-4px;}
+.ce-hero-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;} .ce-hero .btn{min-height:var(--tap);} .ce-hero .input{min-height:var(--tap);}
+.ce-hero-acts .ce-go-btn{width:100%;font-size:var(--t-m);white-space:normal;}
+.ce-picks{display:flex;flex-direction:column;gap:6px;}
+.ce-pick{display:flex;gap:10px;align-items:center;text-align:left;width:100%;min-height:var(--tap);padding:8px 12px;border:1px solid var(--border);border-radius:var(--r-m);background:transparent;color:var(--text-2);font:inherit;font-size:var(--t-s);cursor:pointer;}
+.ce-pick b{flex:none;min-width:30px;color:var(--text);font-size:var(--t-m);} .ce-pick span{min-width:0;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;}
+.ce-pick[aria-checked="true"]{border-color:var(--accent);background:var(--surface-2);box-shadow:inset 3px 0 0 var(--accent);}
+.ce-pick:focus-visible,.ce-pl-row:focus-visible,.ce-pl-ready:focus-visible,.ce-sec>summary:focus-visible,.ce-how button:focus-visible{outline:2px solid var(--accent);outline-offset:1px;}
+.ce-how{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--border);border-radius:var(--r-m);overflow:hidden;}
+.ce-how button{border:0;background:transparent;color:var(--muted);font:600 var(--t-s) inherit;font-family:inherit;min-height:var(--tap);cursor:pointer;padding:6px 8px;} .ce-how button[aria-pressed="true"]{background:var(--text);color:var(--bg);}
+.ce-whens{display:flex;gap:10px;flex-wrap:wrap;} .ce-when{display:flex;flex-direction:column;gap:4px;font-size:var(--t-s);color:var(--muted);flex:1 1 140px;min-width:0;} .ce-when.wide{flex-basis:100%;} .ce-when .input{width:100%;min-height:var(--tap);}
+.ce-sec{border-top:1px solid var(--border);} .ce-sec>summary{display:flex;align-items:center;gap:12px;min-height:52px;cursor:pointer;list-style:none;font-size:var(--t-m);font-weight:600;color:var(--text);}
+.ce-sec>summary::-webkit-details-marker{display:none;} .ce-sec>summary::after{content:"";margin-left:auto;flex:none;width:7px;height:7px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg) translate(-2px,-2px);}
+.ce-sec[open]>summary::after{transform:rotate(225deg) translate(-2px,-2px);} .ce-sec>summary small{font-weight:400;font-size:var(--t-s);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;}
+.ce-sec>summary>span{flex:none;} .ce-sec-body{display:flex;flex-direction:column;gap:14px;padding:2px 0 18px;} .ce-sec-body>.ce-block:first-child{border-top:0;padding-top:0;}
+.ce-sheet-card>.ce-sec+.ce-sec{margin-top:calc(-1*var(--s3));}
+.ce-pl{display:flex;flex-direction:column;gap:var(--s4);} .ce-pl .panel{gap:0;} .ce-pl h2{color:var(--text);font-size:17px;letter-spacing:0;text-transform:none;font-weight:700;margin:0 0 8px;}
+.ce-pl-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:4px;} .ce-pl-head h2{margin:0;} .ce-pl-head .btn{min-height:var(--tap);}
+.ce-pl-day{display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px;padding:3px 0;border-top:1px solid var(--border);align-items:start;}
+.ce-pl-day .d{display:flex;flex-direction:column;padding:6px 0;font-size:var(--t-s);color:var(--muted);} .ce-pl-day .d b{font-size:var(--t-m);color:var(--text-2);} .ce-pl-day.today .d b{color:var(--accent);}
+.ce-pl-day .r{display:flex;flex-direction:column;gap:2px;min-width:0;} .ce-pl-none{color:var(--muted);padding:12px 8px;opacity:.5;}
+.ce-pl-row{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center;min-height:var(--tap);padding:6px 8px;border:0;border-radius:var(--r-m);background:transparent;color:var(--text);font:inherit;font-size:var(--t-m);text-align:left;cursor:pointer;width:100%;}
+.ce-pl-row:hover,.ce-pl-ready:hover{background:var(--surface-2);} .ce-pl-row .k{font-size:var(--t-s);font-weight:700;color:var(--muted);} .ce-pl-row.k-post .k{color:var(--accent);} .ce-pl-row .n{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} .ce-pl-row .s{font-size:var(--t-s);color:var(--muted);white-space:nowrap;}
+.ce-pl-row.done .n{color:var(--muted);} .ce-pl-row.k-empty .n{color:var(--muted);}
+.ce-pl i.yt{font-style:normal;font-size:10px;font-weight:800;letter-spacing:.04em;border:1px solid var(--crit);color:var(--crit);border-radius:4px;padding:1px 5px;margin-right:7px;vertical-align:1px;}
+.ce-pl-ready{display:flex;gap:12px;align-items:center;width:100%;min-height:56px;padding:6px 8px;border:0;border-top:1px solid var(--border);background:transparent;color:var(--text);font:inherit;font-size:var(--t-m);text-align:left;cursor:pointer;} .ce-pl-ready .n{flex:1;min-width:0;} .ce-pl-ready .go{color:var(--accent);font-weight:600;font-size:var(--t-s);flex:none;}
+.ce-pl-more{border:0;background:transparent;color:var(--muted);font:inherit;font-size:var(--t-s);min-height:var(--tap);cursor:pointer;text-decoration:underline;padding:0;}
+.ce-pl-lr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,460px);gap:14px;align-items:center;border-top:1px solid var(--border);padding:12px 0;} .ce-pl-lr .n{font-size:var(--t-m);min-height:var(--tap);color:var(--text);} .ce-pl-lr .n small{display:block;color:var(--muted);font-size:var(--t-s);}
+.ce-yt-form{display:flex;flex-direction:column;gap:12px;padding:14px;margin:6px 0 12px;border:1px solid var(--border-strong);border-radius:var(--r-m);background:var(--surface-2);}
+@media (max-width:760px){
+  .ce-hero-2{grid-template-columns:1fr;} .ce-hero-2 .ce-video{max-width:200px;margin:0 auto;}
+  .ce-pl-day{grid-template-columns:46px minmax(0,1fr);gap:8px;} .ce-pl-day .d{font-size:11px;}
+  .ce-pl-row{grid-template-columns:42px minmax(0,1fr);gap:8px;padding:6px 4px;} .ce-pl-row .n{white-space:normal;} .ce-pl-row .s{grid-column:2;white-space:normal;margin-top:-4px;} .ce-pl-lr{grid-template-columns:1fr;} .ce-pl-lr .ce-when{flex-basis:90px;}
+}
 </style>
 </head>
 <body>
@@ -2205,13 +2247,15 @@ table.scores td{border-color:var(--border);}
     <div class="top">
       <div><h1>Content Engine</h1><div class="sub" id="ceSub">Loading…</div></div>
       <div class="seg-filter" role="group" aria-label="Content Engine view" id="ceViewSeg">
+        <button type="button" data-ceview="plan" aria-pressed="true">Plan</button>
         <button type="button" data-ceview="calendar" aria-pressed="false">Calendar</button>
-        <button type="button" data-ceview="library" aria-pressed="true">Library</button>
-        <button type="button" data-ceview="week" aria-pressed="false">This week</button>
         <button type="button" data-ceview="ideas" aria-pressed="false">Idea Bank</button>
-        <button type="button" data-ceview="perf" aria-pressed="false">Performance</button>
-        <button type="button" data-ceview="scan" aria-pressed="false">Scanner</button>
-        <button type="button" data-ceview="magnets" aria-pressed="false">Lead magnets</button>
+        <button type="button" data-ceview="library" class="x" aria-pressed="false">Library</button>
+        <button type="button" data-ceview="week" class="x" aria-pressed="false">This week</button>
+        <button type="button" data-ceview="perf" class="x" aria-pressed="false">Performance</button>
+        <button type="button" data-ceview="scan" class="x" aria-pressed="false">Scanner</button>
+        <button type="button" data-ceview="magnets" class="x" aria-pressed="false">Lead magnets</button>
+        <button type="button" id="ceMoreBtn" aria-expanded="false">More</button>
       </div>
     </div>
     <div id="ceRoot" style="display:flex;flex-direction:column;gap:var(--s4);"><div class="panel"><div class="empty-state">Loading…</div></div></div>
@@ -3850,8 +3894,8 @@ table.scores td{border-color:var(--border);}
   var CE_TEST_MONTH={start:'2026-11-03', end:'2026-12-03'};
   var CE_SCHEDULE='Scanner Mon/Wed/Fri 4:47am · Review + batch Sun 4:13pm';
   var CE_METRICS=[['n','Posts'],['posts','Posts'],['count','Posts'],['medianViews','Median views'],['avgViews','Avg views'],['views','Views'],['likes','Likes'],['comments','Comments'],['saves','Saves'],['shares','Shares'],['follows','Follows'],['dms','DMs'],['keywordComments','Keyword comments'],['applications','Applications'],['score','Score'],['value','Value']];
-  var ceView=(function(){ var v=read('hqCeView'); if(!read('hqPlannerSeen')){ store('hqPlannerSeen','1'); return 'calendar'; } return ['calendar','library','week','ideas','perf','scan','magnets'].indexOf(v)>=0 ? v : 'calendar'; })();
-  var ceRename=null, ceRenameForce=false, ceWeekOffset=0, ceShowFilming=false, ceOpenId=null, ceCopyTexts={}, ceBusy={};
+  var ceView=(function(){ var v=read('hqCeView'); if(!read('hqPlanSeen')){ store('hqPlanSeen','1'); store('hqPlannerSeen','1'); return 'plan'; } return ['plan','calendar','library','week','ideas','perf','scan','magnets'].indexOf(v)>=0 ? v : 'plan'; })();
+  var ceSheetAct=0, ceSheetForce=false, ceSecOpen={}, cePick={}, ceRename=null, ceRenameForce=false, ceWeekOffset=0, ceShowFilming=false, ceOpenId=null, ceCopyTexts={}, ceBusy={};
   var ceFilters={status:'', funnel:'', format:'', type:'', office:false, lane:'', sort:'new'};
   var CE_LANES=[['niche','Niche'],['fitness','Fitness'],['format','Format'],['audience','Audience']];
   var ceAdd=null, ceUploads={}, ceLinkRefresh={}, ceTusLoading=null, ceBatchSeq=0;
@@ -3942,7 +3986,7 @@ table.scores td{border-color:var(--border);}
     ceCopyTexts={};
     var typing=document.activeElement && root.contains(document.activeElement) && /^(TEXTAREA|INPUT)$/.test(document.activeElement.tagName) && !/^(checkbox|radio|range|button)$/.test(document.activeElement.type||'') && document.activeElement.value;
     if(typing){ ceRenderSheet(); return; } // never wipe text Jordan is typing in a card; the next change re-renders
-    root.innerHTML = ceView==='magnets' ? ceRenderMagnets() : ceView==='ideas' ? ceRenderIdeas() : (ceView==='perf' ? ceRenderPerf() : (ceView==='scan' ? ceRenderScan() : (ceView==='week' ? ceRenderWeek() : (ceView==='calendar' ? ceRenderPlanner() : ceRenderLibrary()))));
+    root.innerHTML = ceView==='plan' ? ceRenderPlan() : ceView==='magnets' ? ceRenderMagnets() : ceView==='ideas' ? ceRenderIdeas() : (ceView==='perf' ? ceRenderPerf() : (ceView==='scan' ? ceRenderScan() : (ceView==='week' ? ceRenderWeek() : (ceView==='calendar' ? ceRenderPlanner() : ceRenderLibrary()))));
     if(ceView==='ideas' && ceIdeaFocus){ var fe=root.querySelector('[data-idea-id="'+CSS.escape(ceIdeaFocus)+'"]'); if(fe){ fe.classList.add('focus'); try{ fe.scrollIntoView({block:'center'}); }catch(e){} } ceIdeaFocus=null; }
     if(ceView==='magnets') ceLmLoadPreviews(root);
     if(ceView==='library' && ceLib.focusQ){ var qi=$('ceLibQ'); if(qi){ qi.focus(); try{ qi.setSelectionRange(qi.value.length, qi.value.length); }catch(e){} } ceLib.focusQ=false; }
@@ -4020,9 +4064,11 @@ table.scores td{border-color:var(--border);}
     if(wasOpen && el.querySelector('[data-ce-editor]') && ceEdit && ceEdit.id===q.id && !ceEdit.force) return; // an editor is open: keep Jordan's typing
     if(wasOpen && ceRename===q.id && el.querySelector('[data-ce-titlein]') && !ceRenameForce) return;
     if(wasOpen && !ceLmForce && Array.prototype.some.call(el.querySelectorAll('[data-lm-in]'), function(x){ return (x.value && x.defaultValue!==x.value) || x===document.activeElement; })) return;
+    if(wasOpen && !ceSheetForce && Date.now()-ceSheetAct>15000 && Array.prototype.some.call(el.querySelectorAll('video'), function(x){ return !x.paused && !x.ended; }) && el.getAttribute('data-for')===q.id) return; // he is watching: don't restart the video
+    var ceForced=ceSheetForce; ceSheetForce=false; el.setAttribute('data-for', q.id);
     ceLmForce=false;
     if(ceRename && ceRename!==q.id) ceRename=null; ceRenameForce=false;
-    if(wasOpen){ var ta=el.querySelector('textarea.ce-fb'); if(ta && ta.value && !ceEdit) return; }
+    var keepFb=''; if(wasOpen){ var ta=el.querySelector('textarea.ce-fb'); if(ta && ta.value && !ceEdit){ if(!ceForced) return; keepFb=ta.value; } }
     if(ceEdit) ceEdit.force=false;
     var card=el.querySelector('.ce-sheet-card'), sc=card?card.scrollTop:0;
     var date=HQ.isDayKey(q.date)?q.date:null, idx=ceIdx(q.status||'to_film'), posted=cePosted(q), lock=ceLocked(q), canEdit=isAdmin && !posted;
@@ -4032,85 +4078,221 @@ table.scores td{border-color:var(--border);}
     function single(val, key){ var t=ceText(val); if(!t) return '<div class="ce-txt muted">– not in this slot\'s brief</div>'; return '<div class="ce-line"><div class="t">'+esc(t)+'</div>'+ceCopyBtn(key, t)+'</div>'; }
     var meta=[date?HQ.fmtDay(date,'wd'):(q.day?String(q.day):'no day'), CE_SLOT_LABEL[ceSlotKey(q)]||'slot –', ceCap(q.effort)?ceCap(q.effort)+' effort':'effort –', ceText(q.location)||'location –'];
     if(q.angle) meta.push(ceText(q.angle)+' angle'); if(q.hookStyle) meta.push(ceText(q.hookStyle)+' hook');
-    var html='<div class="ce-sheet-head"><div><div class="ce-chips">'+ceFormatChip(q.format)+ceFunnelChip(q.funnel)+ceStatusChip(q.status,q)+cePlatformChips(q)+'</div>'+(ceRename===q.id?'<div class="ce-rename"><input class="input" type="text" data-ce-titlein maxlength="140" value="'+esc(ceText(q.title)||'')+'" placeholder="Reel name" aria-label="Reel name"><button type="button" class="btn small primary" data-ce-rensave="'+esc(q.id)+'">Save</button><button type="button" class="btn small" data-ce-rencancel>Cancel</button></div>':(isAdmin?'<h2 style="margin-top:6px"><button type="button" class="ce-titlebtn" data-ce-rename="'+esc(q.id)+'" title="Rename">'+esc(ceText(q.title)||'Untitled slot')+' <span class="ce-pen" aria-hidden="true">✎</span></button></h2>':'<h2 style="margin-top:6px">'+esc(ceText(q.title)||'Untitled slot')+'</h2>'))+'<div class="ce-meta" style="margin-top:4px">'+esc(meta.join(' · '))+'</div>'+(q.duplicatedFrom?'<div class="f-note">Copy of <button type="button" class="ce-a" style="background:none;border:0;padding:0;font:inherit;text-decoration:underline;cursor:pointer" data-ce-open="'+esc(q.duplicatedFrom)+'">'+esc(ceText((ceFindSlot(q.duplicatedFrom)||{}).title)||'the original')+'</button></div>':'')+'</div><span class="ce-chips" style="flex-wrap:nowrap">'+(isAdmin?'<button type="button" class="btn small" data-ce-dup="'+esc(q.id)+'" title="New reel with the same script, waiting to be filmed">⧉ Duplicate</button>':'')+'<button type="button" class="icon-btn" data-ce="close" aria-label="Close" id="ceSheetClose">✕</button></span></div>';
+    var sCap='', sScr='', sFb='', sSch='', sFiles='', sMore='', sRes='';
+    var html='<div class="ce-sheet-head"><div>'+(ceRename===q.id?'<div class="ce-rename"><input class="input" type="text" data-ce-titlein maxlength="140" value="'+esc(ceText(q.title)||'')+'" placeholder="Reel name" aria-label="Reel name"><button type="button" class="btn small primary" data-ce-rensave="'+esc(q.id)+'">Save</button><button type="button" class="btn small" data-ce-rencancel>Cancel</button></div>':(isAdmin?'<h2 style="margin-top:6px"><button type="button" class="ce-titlebtn" data-ce-rename="'+esc(q.id)+'" title="Rename">'+esc(ceText(q.title)||'Untitled slot')+' <span class="ce-pen" aria-hidden="true">✎</span></button></h2>':'<h2 style="margin-top:6px">'+esc(ceText(q.title)||'Untitled slot')+'</h2>'))+'<div class="ce-headline">'+ceStageChip(q)+(q.reEditRequested&&!posted?'<span class="chip ce-purple">Re-edit queued</span>':'')+ceFootageChip(q)+'</div>'+(q.duplicatedFrom?'<div class="f-note">Copy of <button type="button" class="ce-a" style="background:none;border:0;padding:0;font:inherit;text-decoration:underline;cursor:pointer" data-ce-open="'+esc(q.duplicatedFrom)+'">'+esc(ceText((ceFindSlot(q.duplicatedFrom)||{}).title)||'the original')+'</button></div>':'')+'</div><span class="ce-chips" style="flex-wrap:nowrap">'+''+'<button type="button" class="icon-btn" data-ce="close" aria-label="Close" id="ceSheetClose">✕</button></span></div>';
+    sMore+='<div class="ce-block" style="border-top:none"><div class="ce-meta">'+esc(meta.join(' · '))+'</div><div class="ce-chips">'+ceFormatChip(q.format)+ceFunnelChip(q.funnel)+cePlatformChips(q)+(isAdmin?'<button type="button" class="btn small" data-ce-dup="'+esc(q.id)+'" title="New reel with the same script, waiting to be filmed">⧉ Duplicate</button>':'')+'</div></div>';
     if(ceSheetMsg && ceSheetMsg.id===q.id) html+='<div class="'+(ceSheetMsg.err?'ce-note':'f-note')+'" role="status">'+esc(ceSheetMsg.text)+'</div>';
-    if(q.status!=='skipped') html+=ceGoesOut(q);
-    // preview
-    var vtag=ceVideoTag(q, null, 'ce-video'), nVers=Array.isArray(v.variants)?v.variants.length:0;
-    if(vtag || v.thumbnailUrl) html+='<div class="ce-block" style="border-top:none;padding-top:0">'+(vtag||'<img class="ce-thumb" style="width:120px;height:213px" src="'+esc(v.thumbnailUrl)+'" alt="">')+'<div class="ce-chips">'+(vtag?'<button type="button" class="btn small" data-ce-play="'+esc(q.id)+'">▶ Phone preview'+(nVers>1?' · '+nVers+' versions':'')+'</button>':'')+(v.durationS!=null?'<span class="f-note">'+esc(num(v.durationS,1))+' s</span>':'')+'</div></div>';
-    else if(['needs_script','to_film','filmed','editing'].indexOf(q.status)>=0) html+='<div class="ce-block" style="border-top:none;padding-top:0"><div class="f-note">Not edited yet ('+esc(ceStatusLabel(q.status))+'). The pipeline uploads the edit as soon as it is rendered.</div></div>';
+    sSch+=q.status!=='skipped'?ceGoesOut(q):'';
+    html+=ceHero(q);
     if(q.needsJordan && q.status==='needs_jordan') html+='<div class="ce-note"><b>Needs you:</b> '+esc(ceText(q.needsJordan.reason))+(isAdmin?' <button type="button" class="btn small" data-ce-act="fixed" data-id="'+esc(q.id)+'">Mark fixed</button>':'')+'</div>';
     if(p.status==='error' && p.error) html+='<div class="ce-note"><b>Posting error:</b> '+esc(ceText(p.error))+'</div>';
-    if(isAdmin && !posted && ['needs_script','to_film'].indexOf(q.status)>=0 && ceNeedsFootage(q)) html+='<div><button type="button" class="btn primary" data-ce-addreel="'+esc(q.id)+'">'+(q.footageUpload?'Add the footage again':'Filmed this? Add the footage')+'</button></div>';
-    if(q.footageUpload) html+=ceFootageNote(q);
-    html+=ceAddsNote(q);
-    if(isAdmin && !posted && !(['needs_script','to_film'].indexOf(q.status)>=0 && ceNeedsFootage(q))) html+='<div><button type="button" class="btn" data-ce-addmore="'+esc(q.id)+'">➕ Add footage or photos</button></div>';
+    if(isAdmin && !posted && ['needs_script','to_film'].indexOf(q.status)>=0 && ceNeedsFootage(q)) sFiles+='<div><button type="button" class="btn primary" data-ce-addreel="'+esc(q.id)+'">'+(q.footageUpload?'Add the footage again':'Filmed this? Add the footage')+'</button></div>';
+    if(q.footageUpload) sFiles+=ceFootageNote(q);
+    sFiles+=ceAddsNote(q);
+    if(isAdmin && !posted && !(['needs_script','to_film'].indexOf(q.status)>=0 && ceNeedsFootage(q))) sFiles+='<div><button type="button" class="btn" data-ce-addmore="'+esc(q.id)+'">➕ Add footage or photos</button></div>';
     if(q.scriptChangedAfterEdit && !posted) html+='<div class="ce-note">The video was cut from the old script.'+(isAdmin&&!q.reEditRequested?' <button type="button" class="btn small" data-ce-act="reedit" data-id="'+esc(q.id)+'">Re-edit video</button>':(q.reEditRequested?' Re-edit queued; the pipeline picks it up within 20 minutes.':''))+'</div>';
-    if(['approved','trialing','scheduled','posted'].indexOf(q.status)>=0 && q.format) html+= q.goldStandard ? '<div class="f-note">⭐ Gold standard for '+esc(ceText(q.format))+(q.goldCopiedAt?' · copied to templates/'+esc(ceText(q.format))+'/gold/':' · the pipeline copies it on its next run')+'</div>' : (isAdmin?'<div><button type="button" class="btn" data-ce-act="gold" data-id="'+esc(q.id)+'">⭐ Make this the gold standard for '+esc(ceText(q.format))+'</button></div>':'');
-    if(p.ytClaimRisk && !posted) html+='<div class="f-note">YouTube may claim or mute the music on this one (no licensed track fitted).</div>';
+    if(['approved','trialing','scheduled','posted'].indexOf(q.status)>=0 && q.format) sMore+= q.goldStandard ? '<div class="f-note">⭐ Gold standard for '+esc(ceText(q.format))+(q.goldCopiedAt?' · copied to templates/'+esc(ceText(q.format))+'/gold/':' · the pipeline copies it on its next run')+'</div>' : (isAdmin?'<div><button type="button" class="btn" data-ce-act="gold" data-id="'+esc(q.id)+'">⭐ Make this the gold standard for '+esc(ceText(q.format))+'</button></div>':'');
+    if(p.ytClaimRisk && !posted) sSch+='<div class="f-note">YouTube may claim or mute the music on this one (no licensed track fitted).</div>';
     // status stepper (main states only) + side state
-    if(isAdmin && q.status==='to_film') html+='<div class="ce-block"><span class="ce-k">Filming</span><div class="ce-fbrow">'+(q.shotAt?'<span class="chip ce-stg st-upload">Filmed '+esc(relTime(q.shotAt)||'')+' · to upload</span><button type="button" class="btn small" data-cep-shot="'+esc(q.id)+'" data-v="0">Not filmed yet</button>':'<button type="button" class="btn small primary" data-cep-shot="'+esc(q.id)+'" data-v="1">📱 Filmed it (not uploaded yet)</button>')+ceDayPick('data-cep-filmone', q.id, HQ.isDayKey(q.filmDate)?q.filmDate:null, 'Film on…')+'</div>'+(cePending(q)?'<div class="f-note">Pending scheduling: pick a post day in Schedule, or drag it onto a day in the Calendar.</div>':'')+'</div>';
-    html+='<div class="ce-block"><div class="ce-block-head"><span class="ce-k" style="margin:0">Status</span>'+(isAdmin?'':'<span class="f-note">View only: your role can\'t change the status.</span>')+'</div><div class="ce-steps">'+CE_STATUS.map(function(st,i){ var cls=i===idx?' cur':(i<idx?' done':''); return '<button type="button" class="ce-step'+cls+'" data-ce-status="'+st+'"'+(isAdmin&&!posted?'':' disabled')+' aria-pressed="'+(i===idx?'true':'false')+'">'+(i<idx?'✓ ':'')+esc(CE_STATUS_LABEL[st])+'</button>'; }).join('')+'</div>'+
+    if(isAdmin && q.status==='to_film') sMore+='<div class="ce-block"><span class="ce-k">Filming</span><div class="ce-fbrow">'+(q.shotAt?'<span class="chip ce-stg st-upload">Filmed '+esc(relTime(q.shotAt)||'')+' · to upload</span><button type="button" class="btn small" data-cep-shot="'+esc(q.id)+'" data-v="0">Not filmed yet</button>':'<button type="button" class="btn small primary" data-cep-shot="'+esc(q.id)+'" data-v="1">📱 Filmed it (not uploaded yet)</button>')+ceDayPick('data-cep-filmone', q.id, HQ.isDayKey(q.filmDate)?q.filmDate:null, 'Film on…')+'</div>'+(cePending(q)?'<div class="f-note">Pending scheduling: pick a post day in Schedule, or drag it onto a day in the Calendar.</div>':'')+'</div>';
+    sMore+='<div class="ce-block"><div class="ce-block-head"><span class="ce-k" style="margin:0">Status</span>'+(isAdmin?'':'<span class="f-note">View only: your role can\'t change the status.</span>')+'</div><div class="ce-steps">'+CE_STATUS.map(function(st,i){ var cls=i===idx?' cur':(i<idx?' done':''); return '<button type="button" class="ce-step'+cls+'" data-ce-status="'+st+'"'+(isAdmin&&!posted?'':' disabled')+' aria-pressed="'+(i===idx?'true':'false')+'">'+(i<idx?'✓ ':'')+esc(CE_STATUS_LABEL[st])+'</button>'; }).join('')+'</div>'+
       '<div class="ce-chips">'+(idx<0?'<span class="f-note">Side state: '+esc(ceStatusLabel(q.status))+'.</span>':'')+(q.statusAt?'<span class="f-note">Set '+esc(relTime(q.statusAt)||'')+'.</span>':'')+(isAdmin&&!posted?(q.status==='skipped'?'<button type="button" class="btn small" data-ce-status="to_film">Un-skip</button>':'<button type="button" class="btn small" data-ce-status="skipped">Skip this slot</button>'):'')+'</div></div>';
     // timeline
     var tl=[['Filmed', q.footage&&q.footage.filmedAt],['Rendered', v.renderedAt||v.uploadedAt],['Approved', q.approval&&q.approval.approvedAt],['Scheduled', p.scheduledAt],['Posts at', p.scheduledFor],['Posted', p.postedAt],['Pulled', p.cancelledAt],['Moved by you', p.movedAt],['Edited by you', q.editedByJordanAt]].filter(function(x){ return x[1]; });
-    if(tl.length) html+='<div class="ce-block"><span class="ce-k">Timeline</span><div class="ce-timeline">'+tl.map(function(x){ return '<div><span>'+esc(x[0])+'</span><span class="muted">'+esc(ceWhenFull(x[1]))+'</span></div>'; }).join('')+'</div></div>';
+    if(tl.length) sMore+='<div class="ce-block"><span class="ce-k">Timeline</span><div class="ce-timeline">'+tl.map(function(x){ return '<div><span>'+esc(x[0])+'</span><span class="muted">'+esc(ceWhenFull(x[1]))+'</span></div>'; }).join('')+'</div></div>';
     // schedule controls
     var at=cePostAtMs(q), hm=at?HQ.sydParts(at).h*60+HQ.sydParts(at).min:null, hmStr=hm==null?null:HQ.pad(Math.floor(hm/60))+':'+HQ.pad(hm%60);
-    html+='<div class="ce-block"><div class="ce-block-head"><span class="ce-k" style="margin:0">Schedule</span>'+(ceMoving[q.id]?'<span class="ce-spin" aria-label="moving"></span>':'')+'</div>';
-    html+='<div class="ce-txt">'+(at?esc(ceWhenFull(at))+(p.status==='scheduled'?' · scheduled':(ceWinnerPending(q)?' · 🏆 winner (projected)':(p.status==='trialing'?' · 🏆 winner':(p.plannedFor?' · planned, not scheduled yet':' · slot time'))))+(p.scheduleSource?' ('+esc(p.scheduleSource)+')':''):'– no time yet')+'</div>';
-    if(lock.locked) html+='<div class="f-note">'+esc(lock.why)+'. Day and time can\'t change.</div>';
-    else if(isAdmin) html+='<div class="ce-fbrow"><select class="input" data-ce-moveday="'+esc(q.id)+'" aria-label="Day">'+ceDayOptions(date)+'</select><select class="input" data-ce-time="'+esc(q.id)+'" aria-label="Time">'+ceTimeOptions(hmStr)+'</select></div><div class="f-note">Changes move the post straight away'+(p.status==='scheduled'?' (Outstand first, then here)':'')+'.</div>';
+    sSch+='<div class="ce-block"><div class="ce-block-head"><span class="ce-k" style="margin:0">Schedule</span>'+(ceMoving[q.id]?'<span class="ce-spin" aria-label="moving"></span>':'')+'</div>';
+    sSch+='<div class="ce-txt">'+(at?esc(ceWhenFull(at))+(p.status==='scheduled'?' · scheduled':(ceWinnerPending(q)?' · 🏆 winner (projected)':(p.status==='trialing'?' · 🏆 winner':(p.plannedFor?' · planned, not scheduled yet':' · slot time'))))+(p.scheduleSource?' ('+esc(p.scheduleSource)+')':''):'– no time yet')+'</div>';
+    if(lock.locked) sSch+='<div class="f-note">'+esc(lock.why)+'. Day and time can\'t change.</div>';
+    else if(isAdmin) sSch+='<div class="ce-fbrow"><select class="input" data-ce-moveday="'+esc(q.id)+'" aria-label="Day">'+ceDayOptions(date)+'</select><select class="input" data-ce-time="'+esc(q.id)+'" aria-label="Time">'+ceTimeOptions(hmStr)+'</select></div><div class="f-note">Changes move the post straight away'+(p.status==='scheduled'?' (Outstand first, then here)':'')+'.</div>';
     var links=p.permalinks||{}; var ids=p.postIds||(p.postId?{INSTAGRAM:p.postId}:{});
-    if(Object.keys(ids).length||Object.keys(links).length) html+='<div class="ce-txt">'+Object.keys(ids).map(function(pl){ return esc(CE_PLATFORM_SHORT[pl]||pl)+': '+(links[pl.toLowerCase()]?'<a class="ce-a" href="'+esc(links[pl.toLowerCase()])+'" target="_blank" rel="noopener">open ↗</a>':'<span class="mono">'+esc(String(ids[pl]).slice(0,8))+'</span>'); }).join(' · ')+'</div>';
-    if(ceIsWinner(q)) html+=ceWinnerPanel(q);
-    if(Array.isArray(p.trials)&&p.trials.length) html+='<div class="ce-trials"><span class="ce-k">Trial reels · '+(p.trialMode==='short'?'short test':'72-hour test')+(p.status==='trialing'&&p.plannedFor?' · the winner goes to everyone '+esc(ceWhenFull(p.plannedFor)):'')+'</span>'+p.trials.map(function(t){ var won=q.winner&&q.winner.v===t.v; return '<div class="ce-trial'+(won?' won':'')+'"><b>'+esc(t.v||'–')+(won?' 🏆':'')+'</b> <span class="muted">'+esc(ceText(t.diff))+'</span><div class="ce-meta">'+(t.cancelled?'pulled':(t.postedAt?'out '+esc(ceWhenFull(t.postedAt)):'goes out '+esc(ceWhenFull(t.scheduledFor))))+(t.metrics?' · '+esc(ceTrialNums(t.metrics)):(t.postedAt?' · numbers – (pulled every 12 h)':''))+(t.shortcode?' · <a class="ce-a" href="https://www.instagram.com/reel/'+esc(t.shortcode)+'/" target="_blank" rel="noopener">open ↗</a>':'')+'</div></div>'; }).join('')+(q.winner?'<div class="ce-win">🏆 '+esc(q.winner.v)+': '+esc(ceText(q.winner.why))+(q.winnerConfidence==='low'?' <span class="chip warn">low confidence</span>':'')+'</div>':'')+'</div>';
-    if(isAdmin && !posted && ceSlotKey(q)!=='carousel' && ['trialing','scheduled','posted'].indexOf(p.status)<0) html+=ceTrialPicker(q);
-    else if(isAdmin && ceTrialMovable(q)) html+=ceTrialPicker(q);
-    if(ceSlotKey(q)!=='carousel' || q.leadMagnet) html+=ceLmBlock(q);
-    else if(q.noTrial) html+='<div class="f-note">No trial: '+esc(ceText(q.noTrial))+'.</div>';
-    if(q.winner && !(Array.isArray(p.trials)&&p.trials.length)) html+='<div class="ce-win">🏆 '+esc(q.winner.v)+': '+esc(ceText(q.winner.why))+(q.winnerConfidence==='low'?' <span class="chip warn">low confidence</span>':'')+'</div>';
+    if(Object.keys(ids).length||Object.keys(links).length) sSch+='<div class="ce-txt">'+Object.keys(ids).map(function(pl){ return esc(CE_PLATFORM_SHORT[pl]||pl)+': '+(links[pl.toLowerCase()]?'<a class="ce-a" href="'+esc(links[pl.toLowerCase()])+'" target="_blank" rel="noopener">open ↗</a>':'<span class="mono">'+esc(String(ids[pl]).slice(0,8))+'</span>'); }).join(' · ')+'</div>';
+    if(ceIsWinner(q)) sSch+=ceWinnerPanel(q);
+    if(Array.isArray(p.trials)&&p.trials.length) sSch+='<div class="ce-trials"><span class="ce-k">Trial reels · '+(p.trialMode==='short'?'short test':'72-hour test')+(p.status==='trialing'&&p.plannedFor?' · the winner goes to everyone '+esc(ceWhenFull(p.plannedFor)):'')+'</span>'+p.trials.map(function(t){ var won=q.winner&&q.winner.v===t.v; return '<div class="ce-trial'+(won?' won':'')+'"><b>'+esc(t.v||'–')+(won?' 🏆':'')+'</b> <span class="muted">'+esc(ceText(t.diff))+'</span><div class="ce-meta">'+(t.cancelled?'pulled':(t.postedAt?'out '+esc(ceWhenFull(t.postedAt)):'goes out '+esc(ceWhenFull(t.scheduledFor))))+(t.metrics?' · '+esc(ceTrialNums(t.metrics)):(t.postedAt?' · numbers – (pulled every 12 h)':''))+(t.shortcode?' · <a class="ce-a" href="https://www.instagram.com/reel/'+esc(t.shortcode)+'/" target="_blank" rel="noopener">open ↗</a>':'')+'</div></div>'; }).join('')+(q.winner?'<div class="ce-win">🏆 '+esc(q.winner.v)+': '+esc(ceText(q.winner.why))+(q.winnerConfidence==='low'?' <span class="chip warn">low confidence</span>':'')+'</div>':'')+'</div>';
+    if(isAdmin && !posted && ceSlotKey(q)!=='carousel' && ['trialing','scheduled','posted'].indexOf(p.status)<0) sSch+=ceTrialPicker(q);
+    else if(isAdmin && ceTrialMovable(q)) sSch+=ceTrialPicker(q);
+    if(ceSlotKey(q)!=='carousel' || q.leadMagnet) sSch+=ceLmBlock(q);
+    else if(q.noTrial) sSch+='<div class="f-note">No trial: '+esc(ceText(q.noTrial))+'.</div>';
+    if(q.winner && !(Array.isArray(p.trials)&&p.trials.length)) sSch+='<div class="ce-win">🏆 '+esc(q.winner.v)+': '+esc(ceText(q.winner.why))+(q.winnerConfidence==='low'?' <span class="chip warn">low confidence</span>':'')+'</div>';
     if(isAdmin){
       var acts='';
       if(q.status==='awaiting_approval') acts+='<button type="button" class="btn primary" data-ce-act="approve" data-id="'+esc(q.id)+'">✓ Approve</button>';
       if((p.status==='scheduled'||p.status==='trialing')&&!lock.locked) acts+=(p.cancelRequested?'<span class="chip grey">Pull requested · the pipeline picks it up within 20 minutes</span>':'<button type="button" class="btn" data-ce-act="pull" data-id="'+esc(q.id)+'">Pull from schedule</button>');
-      if(acts) html+='<div class="ce-chips" style="margin-top:4px">'+acts+'</div>';
+      if(acts) sSch+='<div class="ce-chips" style="margin-top:4px">'+acts+'</div>';
     }
-    html+='</div>';
+    sSch+='</div>';
     // feedback
     if(!posted){
       var fb=Array.isArray(q.feedback)?q.feedback:[];
-      html+='<div class="ce-block"><span class="ce-k">Feedback</span>'+(fb.length?'<div class="ce-thread">'+fb.slice().reverse().map(function(f){ return '<div class="ce-fb"><div class="meta">'+esc(ceCap(f.part||'other'))+' · '+esc(relTime(f.at)||'')+(f.resolved?' · done':' · being reworked')+'</div><div>'+esc(ceText(f.text))+'</div>'+(f.reply?'<div class="reply"><div class="meta">Pipeline'+(f.resolvedAt?' · '+esc(relTime(f.resolvedAt)||''):'')+'</div>'+esc(ceText(f.reply))+'</div>':'')+'</div>'; }).join('')+'</div>':'')+(isAdmin?ceFeedbackBox(q.id):'')+'</div>';
+      sFb+='<div class="ce-block"><span class="ce-k">Feedback</span>'+(fb.length?'<div class="ce-thread">'+fb.slice().reverse().map(function(f){ return '<div class="ce-fb"><div class="meta">'+esc(ceCap(f.part||'other'))+' · '+esc(relTime(f.at)||'')+(f.resolved?' · done':' · being reworked')+'</div><div>'+esc(ceText(f.text))+'</div>'+(f.reply?'<div class="reply"><div class="meta">Pipeline'+(f.resolvedAt?' · '+esc(relTime(f.resolvedAt)||''):'')+'</div>'+esc(ceText(f.reply))+'</div>':'')+'</div>'; }).join('')+'</div>':'')+(isAdmin?ceFeedbackBox(q.id):'')+'</div>';
     }
     // content
     var filmedSet=(q.footage&&Array.isArray(q.footage.hooksFilmed)?q.footage.hooksFilmed:[]).map(function(h){ return ceText(h.hook||h.text).toLowerCase(); });
     var trialBy={}; (p.trials||[]).forEach(function(t){ if(t.hook) trialBy[ceText(t.hook).toLowerCase()]=t; });
-    html+=block('Caption'+(q.caption?' ('+String(q.caption).length+' / 2,200)':''), single(q.caption,'caption'), null, null, 'caption');
-    html+=block('LinkedIn version', ceLinkedinRead(q.linkedin), null, null, 'linkedin');
-    html+=block('Sound', '<div class="ce-txt">♪ '+esc(ceSoundLabel(q.sound))+(q.reEditRequested&&!posted?'<div class="f-note">Being mixed in now; the preview above is the previous mix until the pipeline\u2019s next run (within 20 minutes).</div>':'')+(q.sound&&q.sound.soundSwap?'<div class="f-note">'+esc(q.sound.soundSwap)+'</div>':'')+'</div>', null, null, 'sound');
-    html+=block('Hooks'+(Array.isArray(q.hooks)?' ('+q.hooks.length+')':''), lines(q.hooks,'hook', function(t){ var k=t.toLowerCase(), out=''; if(filmedSet.indexOf(k)>=0) out+='<span class="chip good">filmed</span>'; if(trialBy[k]) out+='<span class="chip grey">trial · '+esc(ceWhenFull(trialBy[k].scheduledFor))+'</span>'; return out; }), 'hooks', Array.isArray(q.hooks)?q.hooks.map(ceText).join('\n'):'', 'hooks');
+    sCap+=block('Caption'+(q.caption?' ('+String(q.caption).length+' / 2,200)':''), single(q.caption,'caption'), null, null, 'caption');
+    sCap+=block('LinkedIn version', ceLinkedinRead(q.linkedin), null, null, 'linkedin');
+    sCap+=block('Sound', '<div class="ce-txt">♪ '+esc(ceSoundLabel(q.sound))+(q.reEditRequested&&!posted?'<div class="f-note">Being mixed in now; the preview above is the previous mix until the pipeline\u2019s next run (within 20 minutes).</div>':'')+(q.sound&&q.sound.soundSwap?'<div class="f-note">'+esc(q.sound.soundSwap)+'</div>':'')+'</div>', null, null, 'sound');
+    sScr+=block('Hooks'+(Array.isArray(q.hooks)?' ('+q.hooks.length+')':''), lines(q.hooks,'hook', function(t){ var k=t.toLowerCase(), out=''; if(filmedSet.indexOf(k)>=0) out+='<span class="chip good">filmed</span>'; if(trialBy[k]) out+='<span class="chip grey">trial · '+esc(ceWhenFull(trialBy[k].scheduledFor))+'</span>'; return out; }), 'hooks', Array.isArray(q.hooks)?q.hooks.map(ceText).join('\n'):'', 'hooks');
     var wc=ceWords(q.script);
-    html+=ceTypeBlock(q);
-    html+='<div class="ce-block"><div class="ce-block-head"><span class="ce-k" style="margin:0">Script'+(wc?' · '+wc+' words · ~'+esc(ceReadTime(wc)):'')+'</span><span class="ce-chips">'+(q.script?ceCopyBtn('script', q.script, 'Copy'):'')+(isAdmin&&!posted?'<button type="button" class="btn small" data-ce-script="'+esc(q.id)+'">'+(q.script?'Edit script':'Write script')+'</button>':'')+'</span></div>'+(q.script?'<div class="ce-script-read">'+esc(q.script)+'</div>':'<div class="ce-txt muted">– no script yet. Jordan writes it in the script editor.</div>')+'</div>';
-    html+='<div class="ce-block"><span class="ce-k">Visual hook</span>'+single(q.visualHook,'visualHook')+'</div>';
-    html+='<div class="ce-block"><span class="ce-k">Editing notes</span>'+single(q.editNotes,'editNotes')+'</div>';
-    html+='<div class="ce-block"><span class="ce-k">CTA / ending line</span>'+single(q.cta||q.ending,'cta')+'</div>';
-    if(Array.isArray(q.body)&&q.body.length) html+='<div class="ce-block"><span class="ce-k">AI-drafted beats (reference only)</span>'+lines(q.body,'beat')+'</div>';
-    if(ceSlotKey(q)==='carousel' || (Array.isArray(q.slides)&&q.slides.length) || (ceEdit&&ceEdit.id===q.id&&ceEdit.section==='slides')) html+=block('Slides'+(Array.isArray(q.slides)?' ('+q.slides.length+')':''), lines(q.slides,'slide'), 'slides', Array.isArray(q.slides)?q.slides.map(ceText).join('\n\n'):'', 'slides');
-    html+=block('Format, funnel, angle, hook style, location, effort', '<div class="ce-chips">'+ceFormatChip(q.format)+ceFunnelChip(q.funnel)+'<span class="chip grey">'+esc(ceText(q.angle)||'angle –')+'</span><span class="chip grey">'+esc(ceText(q.hookStyle)||'hook style –')+'</span><span class="chip grey">'+esc(ceText(q.location)||'location –')+'</span><span class="chip grey">'+esc(ceCap(q.effort)||'effort –')+'</span></div>', null, null, 'meta');
-    if(!posted && p.status!=='scheduled') html+=block('Platforms', '<div class="ce-chips">'+cePlatformChips(q)+'</div>', null, null, 'platforms');
-    if(q.sourceIdea){ var idea=(state.contentIdeas||[]).find(function(i){ return i.id===q.sourceIdea || i.shortcode===q.sourceIdea; }), il=ceLink(q.sourceIdea, idea&&idea.url); html+='<div class="ce-block"><span class="ce-k">Source idea</span><div class="ce-txt">'+(idea&&idea.creator?'@'+esc(String(idea.creator).replace(/^@/,''))+' · ':'')+(il?'<a class="ce-a" href="'+esc(il)+'" target="_blank" rel="noopener">'+esc(String(q.sourceIdea))+' ↗</a>':esc(String(q.sourceIdea)))+' · <button type="button" class="btn small" data-ce-goidea="'+esc(q.sourceIdea)+'">Open in Idea Bank</button></div></div>'; }
-    if(q.footage&&q.footage.folder) html+='<div class="ce-block"><span class="ce-k">Footage</span><div class="ce-txt">'+esc(q.footage.folder)+(Array.isArray(q.footage.files)?' · '+q.footage.files.length+' file'+(q.footage.files.length===1?'':'s'):'')+(q.footage.filmedAt?' · picked up '+esc(relTime(q.footage.filmedAt)||''):'')+'</div></div>';
+    sScr+=ceTypeBlock(q);
+    sScr+='<div class="ce-block"><div class="ce-block-head"><span class="ce-k" style="margin:0">Script'+(wc?' · '+wc+' words · ~'+esc(ceReadTime(wc)):'')+'</span><span class="ce-chips">'+(q.script?ceCopyBtn('script', q.script, 'Copy'):'')+(isAdmin&&!posted?'<button type="button" class="btn small" data-ce-script="'+esc(q.id)+'">'+(q.script?'Edit script':'Write script')+'</button>':'')+'</span></div>'+(q.script?'<div class="ce-script-read">'+esc(q.script)+'</div>':'<div class="ce-txt muted">– no script yet. Jordan writes it in the script editor.</div>')+'</div>';
+    sScr+='<div class="ce-block"><span class="ce-k">Visual hook</span>'+single(q.visualHook,'visualHook')+'</div>';
+    sScr+='<div class="ce-block"><span class="ce-k">Editing notes</span>'+single(q.editNotes,'editNotes')+'</div>';
+    sScr+='<div class="ce-block"><span class="ce-k">CTA / ending line</span>'+single(q.cta||q.ending,'cta')+'</div>';
+    if(Array.isArray(q.body)&&q.body.length) sScr+='<div class="ce-block"><span class="ce-k">AI-drafted beats (reference only)</span>'+lines(q.body,'beat')+'</div>';
+    if(ceSlotKey(q)==='carousel' || (Array.isArray(q.slides)&&q.slides.length) || (ceEdit&&ceEdit.id===q.id&&ceEdit.section==='slides')) sScr+=block('Slides'+(Array.isArray(q.slides)?' ('+q.slides.length+')':''), lines(q.slides,'slide'), 'slides', Array.isArray(q.slides)?q.slides.map(ceText).join('\n\n'):'', 'slides');
+    sMore+=block('Format, funnel, angle, hook style, location, effort', '<div class="ce-chips">'+ceFormatChip(q.format)+ceFunnelChip(q.funnel)+'<span class="chip grey">'+esc(ceText(q.angle)||'angle –')+'</span><span class="chip grey">'+esc(ceText(q.hookStyle)||'hook style –')+'</span><span class="chip grey">'+esc(ceText(q.location)||'location –')+'</span><span class="chip grey">'+esc(ceCap(q.effort)||'effort –')+'</span></div>', null, null, 'meta');
+    if(!posted && p.status!=='scheduled') sSch+=block('Platforms', '<div class="ce-chips">'+cePlatformChips(q)+'</div>', null, null, 'platforms');
+    if(q.sourceIdea){ var idea=(state.contentIdeas||[]).find(function(i){ return i.id===q.sourceIdea || i.shortcode===q.sourceIdea; }), il=ceLink(q.sourceIdea, idea&&idea.url); sMore+='<div class="ce-block"><span class="ce-k">Source idea</span><div class="ce-txt">'+(idea&&idea.creator?'@'+esc(String(idea.creator).replace(/^@/,''))+' · ':'')+(il?'<a class="ce-a" href="'+esc(il)+'" target="_blank" rel="noopener">'+esc(String(q.sourceIdea))+' ↗</a>':esc(String(q.sourceIdea)))+' · <button type="button" class="btn small" data-ce-goidea="'+esc(q.sourceIdea)+'">Open in Idea Bank</button></div></div>'; }
+    if(q.footage&&q.footage.folder) sFiles+='<div class="ce-block"><span class="ce-k">Footage</span><div class="ce-txt">'+esc(q.footage.folder)+(Array.isArray(q.footage.files)?' · '+q.footage.files.length+' file'+(q.footage.files.length===1?'':'s'):'')+(q.footage.filmedAt?' · picked up '+esc(relTime(q.footage.filmedAt)||''):'')+'</div></div>';
     if(q.status==='posted' || q.postedShortcode || q.metrics){
       var m=q.metrics||{}, link=links.instagram||ceLink(q.postedShortcode, null);
-      html+='<div class="ce-block"><div class="ce-block-head"><span class="ce-k" style="margin:0">Results</span>'+(link?'<a class="ce-a" href="'+esc(link)+'" target="_blank" rel="noopener">Open post ↗</a>':'')+'</div>'+ceMetricsGrid(m)+(m.at24h||m.at7d?'<div class="ce-metrics2">'+(m.at24h?'24h: '+esc(ceMetricsLine(m.at24h)):'24h: –')+' · '+(m.at7d?'7d: '+esc(ceMetricsLine(m.at7d)):'7d: – not pulled yet')+'</div>':'<div class="f-note">– = the pipeline pulls numbers 24 h and 7 d after posting.</div>')+'</div>';
+      sRes+='<div class="ce-block"><div class="ce-block-head"><span class="ce-k" style="margin:0">Results</span>'+(link?'<a class="ce-a" href="'+esc(link)+'" target="_blank" rel="noopener">Open post ↗</a>':'')+'</div>'+ceMetricsGrid(m)+(m.at24h||m.at7d?'<div class="ce-metrics2">'+(m.at24h?'24h: '+esc(ceMetricsLine(m.at24h)):'24h: –')+' · '+(m.at7d?'7d: '+esc(ceMetricsLine(m.at7d)):'7d: – not pulled yet')+'</div>':'<div class="f-note">– = the pipeline pulls numbers 24 h and 7 d after posting.</div>')+'</div>';
     }
+    var eds=ceEdit&&ceEdit.id===q.id?ceEdit.section:null, openFb=(Array.isArray(q.feedback)?q.feedback:[]).filter(function(x){ return !x.resolved; }).length;
+    html+=ceSec(q,'res','Results','',sRes, posted)
+      +ceSec(q,'fb','Ask for changes', openFb?openFb+' being reworked':'', sFb, ceScrollFb||openFb>0)
+      +ceSec(q,'cap','Caption & music', ceText(q.caption)?ceText(q.caption).split('\n')[0]:'not written yet', sCap, ['caption','linkedin','sound'].indexOf(eds)>=0)
+      +ceSec(q,'scr','Script & hooks', wc?wc+' words':'no script yet', sScr, ['hooks','beats','slides','ending','title'].indexOf(eds)>=0)
+      +ceSec(q,'files','Footage & photos', q.footage&&Array.isArray(q.footage.files)?q.footage.files.length+' files':'', sFiles, false)
+      +ceSec(q,'sch','Trials & schedule details', '', sSch, eds==='platforms'||q.status==='trialing')
+      +ceSec(q,'more','More', '', sMore, eds==='meta');
     el.innerHTML='<div class="ce-sheet-card" role="document">'+html+'</div>';
+    if(keepFb){ var tk=el.querySelector('textarea.ce-fb'); if(tk) tk.value=keepFb; }
     el.hidden=false; ceAttachSources(el); ceLmLoadPreviews(el);
     var c2=el.querySelector('.ce-sheet-card'); if(c2&&sc) c2.scrollTop=sc;
     if(!wasOpen){ var cb=$('ceSheetClose'); if(cb) cb.focus(); }
     if(ceEdit&&ceEdit.id===q.id){ var fi=el.querySelector('[data-ce-editor] .input'); if(fi&&!wasOpen) fi.focus(); }
     if(ceScrollFb){ ceScrollFb=false; var fbEl=el.querySelector('textarea.ce-fb'); if(fbEl){ fbEl.scrollIntoView({block:'center'}); fbEl.focus(); } }
+  }
+  /* --- Reel page, 30 Nov 2026: one clear action on top (pick a version and post it / plan it), everything else folded away --- */
+  function ceSec(q, key, title, hint, body, forceOpen){
+    if(!body) return ''; var k=q.id+'|'+key, open=forceOpen||ceSecOpen[k];
+    return '<details class="ce-sec" data-ce-sec="'+esc(k)+'"'+(open?' open':'')+'><summary><span>'+esc(title)+'</span>'+(hint?'<small>'+esc(hint)+'</small>':'')+'</summary><div class="ce-sec-body">'+body+'</div></details>';
+  }
+  // Every version Jordan can post: the live ones plus the spares parked when trials were off.
+  function ceVersions(q){
+    var v=q.video||{}, seen={}, out=[];
+    (Array.isArray(v.variants)?v.variants:[]).concat(Array.isArray(v.spare)?v.spare:[]).forEach(function(x){ if(x&&x.v&&!seen[x.v]&&(x.mediaUrl||x.file||x.storagePath)){ seen[x.v]=1; out.push(x); } });
+    return out;
+  }
+  // Jordan has already said "post this one": waiting for the Mac to book it.
+  function ceBooking(q){ var p=q.posting||{}, at=HQ.parseTs(p.plannedFor), ts=function(x){ return HQ.parseTs(x)||0; }; return q.status==='approved' && q.trialChoice==='off' && p.status!=='error' && at && at>Date.now() && Math.max(ts(p.movedAt),ts((q.approval||{}).approvedAt))>ts(p.cancelledAt) && p.movedAt ? at : null; }
+  function cePickOf(q){
+    var vs=ceVersions(q), c=cePick[q.id]||{}, v=q.video||{};
+    var cur=vs.find(function(x){ return x.v===c.v; })||vs.find(function(x){ return v.file&&x.file===v.file; })||vs.find(function(x){ return x.bet; })||vs[0]||null;
+    var at=cePostAtMs(q), now=Date.now();
+    if(q.trialChoice==='on'&&q.posting&&q.posting.status!=='trialing'&&q.posting.plannedFor) at=HQ.parseTs(q.posting.plannedFor);
+    if(!at || at<now+15*60000){ var t=HQ.sydNow().key, hm=(ceSlotTimes()[ceSlotKey(q)]||'19:00').split(':').map(Number); at=HQ.sydMidnight(t)+(hm[0]*60+hm[1])*60000; if(at<now+30*60000) at=HQ.sydMidnight(HQ.addDays(t,1))+(hm[0]*60+hm[1])*60000; }
+    var day=c.day||HQ.sydDay(at), hm2=c.hm||(HQ.pad(HQ.sydParts(at).h)+':'+HQ.pad(HQ.sydParts(at).min));
+    var pr=hm2.split(':').map(Number);
+    return {vs:vs, cur:cur, day:day, hm:hm2, at:HQ.sydMidnight(day)+(pr[0]*60+pr[1])*60000, trial:c.trial!=null?c.trial:(q.trialChoice==='on'&&vs.length>1)};
+  }
+  function ceVerName(q, x){ // the hook itself says more than "hook 2"
+    var d=ceText(x.diff)||'', h=ceText(x.hook), m=d.match(/hook\s*#?(\d+)/i); if(!h&&m&&Array.isArray(q.hooks)) h=ceText(q.hooks[+m[1]-1]); return h||d; }
+  function ceVerTag(q, x){ // plays any version, spares too
+    if(!x) return ceVideoTag(q, null, 'ce-video');
+    if(!x.mediaUrl&&!x.storagePath) return '';
+    return '<video class="ce-video" controls playsinline preload="metadata" data-ce-ver="'+esc(x.v)+'"'+(x.coverUrl?' poster="'+esc(x.coverUrl)+'"':'')+(x.mediaUrl?' src="'+esc(x.mediaUrl)+'"':' data-ce-path="'+esc(x.storagePath)+'"')+'></video>';
+  }
+  function ceDateSel(attr, id, cur, label){
+    var today=HQ.sydNow().key, o='<option value="">Choose</option>', hit=false;
+    for(var i=0;i<28;i++){ var k=HQ.addDays(today,i); if(k===cur) hit=true; o+='<option value="'+k+'"'+(k===cur?' selected':'')+'>'+esc(i===0?'Today':(i===1?'Tomorrow':HQ.fmtDay(k,'wd')))+'</option>'; }
+    if(cur&&!hit&&HQ.isDayKey(cur)) o='<option value="'+cur+'" selected>'+esc(HQ.fmtDay(cur,'wd'))+' (passed)</option>'+o;
+    return '<label class="ce-when"><span>'+esc(label)+'</span><select class="input" '+attr+'="'+esc(id)+'" aria-label="'+esc(label)+' day">'+o+(cur?'<option value="__none">Clear</option>':'')+'</select></label>';
+  }
+  function ceHero(q){
+    var p=q.posting||{}, posted=cePosted(q), lock=ceLocked(q), vs=ceVersions(q), has=vs.length||ceHasVideo(q), h='';
+    if(q.status==='skipped') return '<div class="ce-hero"><div class="ce-hero-line">Skipped.</div>'+(isAdmin?'<button type="button" class="btn" data-ce-status="to_film">Bring it back</button>':'')+'</div>';
+    if(posted){
+      var link=(p.permalinks||{}).instagram||ceLink(q.postedShortcode,null);
+      return '<div class="ce-hero"><div class="ce-hero-line"><b>Posted</b> '+esc(p.postedAt?ceWhenFull(p.postedAt):'')+'</div>'+(link?'<a class="btn" href="'+esc(link)+'" target="_blank" rel="noopener">Open the post ↗</a>':'')+'</div>';
+    }
+    if(!has){ // not edited yet: the plan and the next step
+      var k=ceStage(q), next='';
+      if(isAdmin){
+        if(k==='script') next='<button type="button" class="btn primary" data-ce-script="'+esc(q.id)+'">Write the script</button>';
+        else if(k==='film') next='<button type="button" class="btn primary" data-cep-shot="'+esc(q.id)+'" data-v="1">I\'ve filmed it</button><button type="button" class="btn" data-ce-addreel="'+esc(q.id)+'">Add the footage</button>';
+        else if(k==='upload') next='<button type="button" class="btn primary" data-ce-addreel="'+esc(q.id)+'">Add the footage</button>';
+      }
+      h='<div class="ce-hero">'+(k==='editing'?'<div class="ce-hero-line">Footage is in. The edit shows up here when it\'s ready.</div>':'');
+      if(isAdmin) h+='<div class="ce-whens">'+ceDateSel('data-ce-pday-film',q.id,HQ.isDayKey(q.filmDate)?q.filmDate:null,'Film')+ceDateSel('data-ce-pday-edit',q.id,HQ.isDayKey(q.editDate)?q.editDate:null,'Edit')+ceDateSel('data-ce-moveday',q.id,cePending(q)?null:(HQ.isDayKey(q.date)?q.date:null),'Post').replace('<option value="__none">Clear</option>','')+'</div>';
+      return h+(next?'<div class="ce-hero-acts">'+next+'</div>':'')+'</div>';
+    }
+    var pk=cePickOf(q), x=pk.cur, sched=p.status==='scheduled';
+    if(sched){ var sv=vs.find(function(y){ return y.v===p.version; })||x; x=sv; }
+    h='<div class="ce-hero ce-hero-2"><div>'+ceVerTag(q, x)+'</div><div class="ce-hero-side">';
+    if(sched){
+      h+='<div class="ce-hero-line"><b>'+(lock.locked?'Posting':'Posts')+' '+esc(ceWhenFull(p.scheduledFor))+'</b>'+(p.version?' · '+esc(p.version):'')+'</div><div class="f-note">'+esc(ceFullPlatforms(q))+'</div>';
+      if(isAdmin&&!lock.locked) h+=(p.cancelRequested?'<div class="f-note">Being pulled. Pick another version here in about 20 minutes.</div>':'<button type="button" class="btn" data-ce-act="pull" data-id="'+esc(q.id)+'">Pull it to change the version</button><div class="f-note">Only moving the time? Use Trials &amp; schedule details.</div>');
+      return h+'</div></div>';
+    }
+    if(p.skipTrials&&p.cancelRequested) return h+'<div class="ce-hero-line"><b>'+esc(p.skipTrials.v)+' posts '+esc(ceWhenFull(p.skipTrials.at))+'</b></div><div class="f-note">Trials are being cancelled. This updates in about 20 minutes.</div></div></div>';
+    if(p.cancelRequested) return h+'<div class="ce-hero-line">Being pulled from the schedule.</div><div class="f-note">You can pick a version here in about 20 minutes.</div></div></div>';
+    var bk=ceBooking(q); if(bk) h+='<div class="ce-hero-line"><b>Set for '+esc(ceWhenFull(bk))+'</b>'+(x?' · '+esc(x.v):'')+'</div><div class="f-note">The Mac books it within 20 minutes.</div>';
+    else if(p.status==='cancelled') h+='<div class="f-note">Not scheduled. It was pulled'+(p.cancelledAt?' '+esc(relTime(p.cancelledAt)||''):'')+'.</div>';
+    if(vs.length>1) h+='<div class="ce-hk">Version</div><div class="ce-picks" role="radiogroup" aria-label="Version to post">'+vs.map(function(y){ var on=x&&y.v===x.v; return '<button type="button" role="radio" class="ce-pick" data-ce-pickv="'+esc(y.v)+'" data-id="'+esc(q.id)+'" aria-checked="'+(on?'true':'false')+'"><b>'+esc(y.v)+'</b><span>'+esc(ceVerName(q,y))+'</span></button>'; }).join('')+'</div>';
+    if(!isAdmin||!x) return h+'</div></div>';
+    var reel=ceSlotKey(q)!=='carousel', trialing=p.status==='trialing';
+    h+='<div class="ce-hk">When</div><div class="ce-fbrow"><select class="input" data-ce-pickday="'+esc(q.id)+'" aria-label="Day">'+ceDayOptions(pk.day).replace('<option value="">Move to…</option>','')+'</select><select class="input" data-ce-picktime="'+esc(q.id)+'" aria-label="Time">'+ceTimeOptions(pk.hm).replace('<option value="">Time…</option>','')+'</select></div>';
+    if(reel&&vs.length>1&&!trialing) h+='<div class="ce-hk">How</div><div class="ce-how" role="group" aria-label="How it goes out"><button type="button" data-ce-how="post" data-id="'+esc(q.id)+'" aria-pressed="'+(!pk.trial)+'">Post this version</button><button type="button" data-ce-how="trial" data-id="'+esc(q.id)+'" aria-pressed="'+pk.trial+'">Trial all '+vs.length+' first</button></div>';
+    var lm=q.leadMagnet&&q.leadMagnet.requestedAt&&!q.leadMagnet.dontWait&&ceLmState(q)!=='live';
+    if(pk.trial&&!trialing) h+='<div class="ce-hero-acts"><button type="button" class="btn primary" data-ce-trialgo="'+esc(q.id)+'">Start trials</button></div><div class="f-note">All '+vs.length+' versions go out as Instagram trial reels, then the best one posts to everyone.</div>';
+    else h+='<div class="ce-hero-acts"><button type="button" class="btn primary ce-go-btn" data-ce-postver="'+esc(q.id)+'">'+(trialing?'Skip trials, post ':(bk?'Change to ':'Post '))+esc(x.v)+' · '+esc(ceWhenFull(pk.at))+'</button></div><div class="f-note">'+(reel?'No trials. ':'')+'Goes to '+esc(ceFullPlatforms(q))+'.'+(trialing&&(p.trials||[]).some(function(t){ return t.postedAt; })?' Trials already out stay up.':'')+(lm?' It waits until its lead magnet is live.':'')+(q.reEditRequested?' A re-edit is queued; this posts the version you see here.':'')+(x.voiceOnly&&!x.mixedSound&&q.sound?' Voice only: no song in this version yet.':'')+'</div>';
+    return h+'</div></div>';
+  }
+  // "Post this version": no trials, his version, his time. The Mac books it in Outstand on its next run.
+  async function cePostVersion(id){
+    var q=ceFindSlot(id); if(!q||!isAdmin||!db) return; var pk=cePickOf(q), x=pk.cur, now=Date.now(); if(!x) return;
+    if(pk.at<now+10*60000){ ceSetSheetMsg(id,'That time has passed. Pick a later one.',true); ceSheetForce=true; ceRenderSheet(); return; }
+    if(pk.at>now+30*86400000){ ceSetSheetMsg(id,'Posts can only be booked up to 30 days ahead.',true); ceSheetForce=true; ceRenderSheet(); return; }
+    var iso=new Date(now).toISOString(), atIso=new Date(pk.at).toISOString(), prev={};
+    try{
+      var snap=await db.collection('content_queue').doc(id).get(), live=snap.exists?snap.data():null; if(!live) throw new Error('this reel is gone'); live.id=id; // the Mac may have just changed it
+      var p=live.posting||{}; if(cePosted(live)) throw new Error('it has already posted'); if(p.status==='scheduled') throw new Error('it is already scheduled. Pull it first');
+      var all=ceVersions(live), pick=all.find(function(y){ return y.v===x.v; }); if(!pick) throw new Error('that version was replaced. Pick again');
+      var video=Object.assign({}, live.video, {file:pick.file||null, outstandMediaUrl:pick.mediaUrl||null, outstandMediaId:pick.mediaId||null, previewUrl:pick.mediaUrl||null, thumbnailUrl:pick.coverUrl||null, coverUrl:pick.coverUrl||null, variants:all.map(function(y){ return Object.assign({}, y, {bet:y.v===pick.v}); }), spare:[]});
+      if(pick.storagePath) video.storagePath=pick.storagePath; else delete video.storagePath;
+      if(pick.durationS!=null) video.durationS=pick.durationS;
+      var posting=Object.assign({}, p, {plannedFor:atIso, movedAt:iso, scheduledFor:null, trialMode:null, error:null});
+      if(p.status==='error') posting.status=null;
+      var patch={video:video, trialChoice:'off', trialChoiceAt:iso, noTrial:null, unscheduled:false, winnerPlan:null, date:pk.day, day:HQ.DAYN[HQ.dowOf(pk.day)].slice(0,3).toLowerCase(), weekStart:HQ.weekStart(pk.day), approval:{approvedAt:iso, by:currentUser&&currentUser.email||'admin'}};
+      if(p.status==='trialing'){ posting=Object.assign({}, p, {cancelRequested:true, cancelRequestedAt:iso, skipTrials:{v:pick.v, at:atIso, requestedAt:iso}}); }
+      else { patch.status='approved'; patch.statusAt=iso; }
+      patch.posting=posting;
+      await db.collection('content_queue').doc(id).update(patch); Object.assign(q, patch); delete cePick[id];
+      ceSetSheetMsg(id, pick.v+' is set for '+ceWhenFull(pk.at)+', no trials. The Mac books it within 20 minutes.');
+    }catch(e){ ceSetSheetMsg(id, 'Couldn’t save: '+(e.message||e)+'.', true); }
+    ceSheetForce=true; renderNow('content'); ceRenderSheet();
+  }
+  async function ceTrialGo(id){
+    var q=ceFindSlot(id); if(!q||!isAdmin||!db) return; var iso=ceNowIso(), patch={trialChoice:'on', trialChoiceAt:iso, noTrial:null, status:'approved', statusAt:iso, approval:{approvedAt:iso, by:currentUser&&currentUser.email||'admin'}};
+    try{ await db.collection('content_queue').doc(id).update(patch); Object.assign(q, patch); delete cePick[id]; ceSetSheetMsg(id,'Trials start on the Mac’s next run (within 20 minutes).'); }
+    catch(e){ ceSetSheetMsg(id,'Couldn’t save: '+(e.message||e),true); }
+    ceSheetForce=true; renderNow('content'); ceRenderSheet();
+  }
+  ['click','change'].forEach(function(n){ document.addEventListener(n, function(ev){ if(ev.target.closest && ev.target.closest('#ceSheet') && ev.target.tagName!=='VIDEO') ceSheetAct=Date.now(); }, true); });
+  (function(){
+    function set(id, ch){ cePick[id]=Object.assign({}, cePick[id]||{}, ch); ceSheetForce=true; ceRenderSheet(); }
+    document.addEventListener('click', function(ev){ var t=ev.target; if(!t.closest) return; var x;
+      if((x=t.closest('[data-ce-pickv]'))) return set(x.getAttribute('data-id'), {v:x.getAttribute('data-ce-pickv')});
+      if((x=t.closest('[data-ce-how]'))) return set(x.getAttribute('data-id'), {trial:x.getAttribute('data-ce-how')==='trial'});
+      if((x=t.closest('[data-ce-postver]'))){ x.disabled=true; cePostVersion(x.getAttribute('data-ce-postver')); return; }
+      if((x=t.closest('[data-ce-trialgo]'))){ x.disabled=true; ceTrialGo(x.getAttribute('data-ce-trialgo')); return; }
+      if((x=t.closest('.ce-sec > summary'))){ var d=x.parentElement; ceSecOpen[d.getAttribute('data-ce-sec')]=!d.open; }
+    });
+    document.addEventListener('change', function(ev){ var t=ev.target; if(!t.closest) return; var x;
+      if((x=t.closest('[data-ce-pickday]'))) return set(x.getAttribute('data-ce-pickday'), {day:x.value});
+      if((x=t.closest('[data-ce-picktime]'))) return set(x.getAttribute('data-ce-picktime'), {hm:x.value});
+      if((x=t.closest('[data-ce-pday-film]'))){ if(x.value) ceSetFilmDay([x.getAttribute('data-ce-pday-film')], x.value); return; }
+      if((x=t.closest('[data-ce-pday-edit]'))){ if(x.value) ceSetEditDay(x.getAttribute('data-ce-pday-edit'), x.value); return; }
+    });
+  })();
+  async function ceSetEditDay(id, day){
+    var q=ceFindSlot(id); if(!q||!isAdmin||!db) return; var v=day==='__none'?null:day;
+    try{ await db.collection('content_queue').doc(id).update({editDate:v}); q.editDate=v; ceSetSheetMsg(id, v?'Edit day set: '+HQ.fmtDay(v,'wd')+'.':'Edit day cleared.'); }catch(e){ ceSetSheetMsg(id,'Couldn’t save: '+(e.message||e),true); }
+    renderNow('content'); ceRenderSheet();
   }
   function ceMetricsGrid(m){ return '<div class="ce-metrics">'+[['views','Views'],['likes','Likes'],['comments','Comments'],['saves','Saves'],['shares','Shares'],['follows','Follows']].map(function(k){ return '<div class="ce-metric"><div class="label">'+k[1]+'</div><div class="v">'+num(m[k[0]])+'</div></div>'; }).join('')+'</div>'; }
   function ceMetricsLine(m){ return [['views','views'],['likes','likes'],['saves','saves'],['shares','shares']].map(function(k){ return num(m[k[0]])+' '+k[1]; }).join(' · '); }
@@ -4728,8 +4910,94 @@ table.scores td{border-color:var(--border);}
       (opts.tray&&isAdmin?'<select class="input" data-ce-moveday="'+esc(q.id)+'" aria-label="Schedule on">'+ceDayOptions(null).replace('Move to…','Schedule on…')+'</select>':'')+'</div>';
   }
   function ceDayPick(attr, val, cur, label){ var today=HQ.sydNow().key, o='<option value="">'+esc(label)+'</option>'; for(var i=-1;i<28;i++){ var k=HQ.addDays(today,i); o+='<option value="'+k+'"'+(k===cur?' selected':'')+'>'+esc(i===0?'Today':(i===1?'Tomorrow':(i===-1?'Yesterday':HQ.fmtDay(k,'wd'))))+'</option>'; } return '<select class="input" '+attr+'="'+esc(val)+'" aria-label="'+esc(label)+'">'+o+'<option value="__none">No film day</option></select>'; }
+  /* --- Plan (30 Nov 2026): the next 10 days as one clean list. What to film, edit and post, reels and YouTube together. --- */
+  var cePl={days:10, empty:false, yt:null, msg:''};
+  var CE_YT=[['idea','Idea'],['film','To film'],['editing','Editing'],['ready','Ready'],['posted','Posted']];
+  function ceYtItems(){ var m=state.youtubePlan; return (m&&Array.isArray(m.items)?m.items:[]).filter(function(x){ return x&&x.id; }); }
+  function ceOpenSlot(q){ return ceStage(q)==='script' && (!ceText(q.title)||/^open slot$/i.test(ceText(q.title))) && !ceText(q.script); }
+  function cePlName(q){ return ceText(q.title)&&!/^open slot$/i.test(ceText(q.title))?ceText(q.title):'Empty slot'; }
+  function cePlRow(kind, label, o){
+    return '<button type="button" class="ce-pl-row k-'+kind+(o.done?' done':'')+'" '+o.attr+'><span class="k">'+esc(label)+'</span><span class="n">'+(o.yt?'<i class="yt">YT</i>':'')+esc(o.name)+'</span><span class="s">'+esc(o.sub||'')+'</span></button>';
+  }
+  function cePlReel(q){ return 'data-ce-open="'+esc(q.id)+'"'; }
+  function ceRenderPlan(){
+    var st=ceLoadState('contentQueue'); if(st!=='ok'){ setText('ceSub', st==='loading'?'Loading…':'Sync error'); return '<div class="panel">'+ceStateBox(st,'the plan')+'</div>'; }
+    var all=(state.contentQueue||[]).filter(function(q){ return q&&q.status!=='skipped'; }), yt=ceYtItems(), today=HQ.sydNow().key, end=HQ.addDays(today,cePl.days-1), days=HQ.dayRange(today,end);
+    var open=all.filter(ceOpenSlot), real=all.filter(function(q){ return !ceOpenSlot(q); });
+    var mine=[], seen={};
+    real.forEach(function(q){ if(cePosted(q)) return; var k=ceStage(q), p=q.posting||{}, why='';
+      if(k==='needs_you') why='Needs you'; else if(p.status==='error') why='Posting error'; else if(k==='review'&&q.status!=='changes_requested') why='Pick a version'; else if(k==='approved'&&!ceBooking(q)) why=p.status==='cancelled'?'Pulled, pick a version':(cePending(q)?'Pick a day':'');
+      if(why){ mine.push([q,why]); seen[q.id]=1; } });
+    var html='<div class="ce-pl">';
+    if(cePl.msg) html+='<div class="f-note" role="status">'+esc(cePl.msg)+'</div>';
+    if(mine.length) html+='<div class="panel ce-pl-mine"><h2>Ready for you</h2>'+mine.map(function(m){ return '<button type="button" class="ce-pl-ready" '+cePlReel(m[0])+'><span class="n">'+esc(cePlName(m[0]))+'</span><span class="go">'+esc(m[1])+' →</span></button>'; }).join('')+'</div>';
+    html+='<div class="panel ce-pl-days"><div class="ce-pl-head"><h2>Next 10 days</h2>'+(isAdmin?'<div class="ce-fbrow"><button type="button" class="btn small" data-ce-newreel="">+ Reel</button><button type="button" class="btn small" data-ce-ytnew>+ YouTube</button></div>':'')+'</div>';
+    if(cePl.yt==='new') html+=ceYtForm({});
+    html+=days.map(function(d){
+      var rows='';
+      real.forEach(function(q){ var k=ceStage(q); if(HQ.isDayKey(q.filmDate)&&q.filmDate===d&&!cePosted(q)) rows+=cePlRow('film','Film',{attr:cePlReel(q), name:cePlName(q), sub:['script','film'].indexOf(k)>=0?(ceText(q.location)||''):'filmed', done:['script','film'].indexOf(k)<0}); });
+      yt.forEach(function(y){ if(y.filmDate===d) rows+=cePlRow('film','Film',{attr:'data-ce-ytopen="'+esc(y.id)+'"', yt:true, name:y.title||'YouTube video', done:['editing','ready','posted'].indexOf(y.stage)>=0}); });
+      real.forEach(function(q){ if(HQ.isDayKey(q.editDate)&&q.editDate===d&&!cePosted(q)) rows+=cePlRow('edit','Edit',{attr:cePlReel(q), name:cePlName(q), done:ceHasVideo(q)}); });
+      yt.forEach(function(y){ if(y.editDate===d) rows+=cePlRow('edit','Edit',{attr:'data-ce-ytopen="'+esc(y.id)+'"', yt:true, name:y.title||'YouTube video', done:['ready','posted'].indexOf(y.stage)>=0}); });
+      real.forEach(function(q){ if(cePending(q)||cePosted(q)) return; var ti=ceHasVideo(q)?ceTrialInfo(q):null; if(ti&&ti.at&&HQ.sydDay(ti.at)===d) rows+=cePlRow('trial','Trials',{attr:cePlReel(q), name:cePlName(q), sub:HQ.fmtTime(ti.at)}); });
+      real.filter(function(q){ return ceBubbleDay(q)===d && !(ceStage(q)==='approved'&&(q.posting||{}).status==='cancelled'&&!ceBooking(q)); }).sort(function(a,b){ return (cePostAtMs(a)||0)-(cePostAtMs(b)||0); }).forEach(function(q){ var at=cePostAtMs(q), k=ceStage(q); rows+=cePlRow('post','Post',{attr:cePlReel(q), name:cePlName(q), sub:(at?HQ.fmtTime(at)+' · ':'')+(CE_PL_STAGE[k]||CE_STAGE_LABEL[k]||k), done:k==='posted'}); });
+      yt.forEach(function(y){ if(y.postDate===d) rows+=cePlRow('post','Post',{attr:'data-ce-ytopen="'+esc(y.id)+'"', yt:true, name:y.title||'YouTube video', sub:ceYtLabel(y), done:y.stage==='posted'}); });
+      if(cePl.empty) open.filter(function(q){ return ceBubbleDay(q)===d; }).forEach(function(q){ rows+=cePlRow('empty','Slot',{attr:cePlReel(q), name:'Empty slot', sub:CE_SLOT_LABEL[ceSlotKey(q)]||''}); });
+      yt.forEach(function(y){ if(cePl.yt===y.id&&cePlDay(y,today,end)===d) rows+=ceYtForm(y); });
+      return '<div class="ce-pl-day'+(d===today?' today':'')+'"><div class="d"><b>'+esc(d===today?'Today':HQ.DAYN[HQ.dowOf(d)].slice(0,3))+'</b><span>'+esc(HQ.fmtDay(d,'short'))+'</span></div><div class="r">'+(rows||'<span class="ce-pl-none">–</span>')+'</div></div>';
+    }).join('');
+    var slotN=open.filter(function(q){ var d=ceBubbleDay(q); return d&&d>=today&&d<=end; }).length;
+    if(slotN) html+='<button type="button" class="ce-pl-more" data-ce-plempty>'+(cePl.empty?'Hide':'Show')+' '+slotN+' empty slot'+(slotN===1?'':'s')+'</button>';
+    html+='</div>';
+    // not planned yet: no film, edit or post day from today on (reels that aren't out, and undated YouTube videos)
+    var ahead=function(d){ return HQ.isDayKey(d)&&d>=today; };
+    var loose=real.filter(function(q){ if(cePosted(q)||seen[q.id]) return false; var k=ceStage(q); if(['scheduled','trialing','posted'].indexOf(k)>=0) return false; return !(ahead(q.filmDate)||ahead(q.editDate)||ahead(ceBubbleDay(q))); });
+    var ytLoose=yt.filter(function(y){ return y.stage!=='posted'&&!(ahead(y.filmDate)||ahead(y.editDate)||ahead(y.postDate)); });
+    if(loose.length||ytLoose.length){
+      html+='<div class="panel ce-pl-loose"><h2>No day yet</h2>'+loose.map(function(q){ return '<div class="ce-pl-lr"><button type="button" class="ce-open n" '+cePlReel(q)+'>'+esc(cePlName(q))+'<small>'+esc(CE_PL_STAGE[ceStage(q)]||CE_STAGE_LABEL[ceStage(q)]||'')+'</small></button>'+(isAdmin?'<div class="ce-whens">'+ceDateSel('data-ce-pday-film',q.id,null,'Film')+ceDateSel('data-ce-pday-edit',q.id,null,'Edit')+ceDateSel('data-ce-moveday',q.id,null,'Post')+'</div>':'')+'</div>'; }).join('')
+        +ytLoose.map(function(y){ return cePl.yt===y.id?ceYtForm(y):'<div class="ce-pl-lr"><button type="button" class="ce-open n" data-ce-ytopen="'+esc(y.id)+'"><i class="yt">YT</i> '+esc(y.title||'YouTube video')+'<small>'+esc(ceYtLabel(y))+'</small></button>'+(isAdmin?'<div class="ce-whens">'+ceDateSel('data-ce-ytday-filmDate',y.id,null,'Film')+ceDateSel('data-ce-ytday-editDate',y.id,null,'Edit')+ceDateSel('data-ce-ytday-postDate',y.id,null,'Post')+'</div>':'')+'</div>'; }).join('')+'</div>';
+    }
+    // a YouTube video whose only dates are past / beyond the 10 days still opens when tapped
+    yt.forEach(function(y){ if(cePl.yt===y.id&&!cePlDay(y,today,end)&&ytLoose.indexOf(y)<0) html+='<div class="panel">'+ceYtForm(y)+'</div>'; });
+    var later=yt.filter(function(y){ return y.stage!=='posted'&&!cePlDay(y,today,end)&&ytLoose.indexOf(y)<0; });
+    if(later.length) html+='<div class="panel ce-pl-loose"><h2>YouTube later</h2>'+later.map(function(y){ return '<button type="button" class="ce-pl-ready" data-ce-ytopen="'+esc(y.id)+'"><i class="yt">YT</i><span class="n">'+esc(y.title||'YouTube video')+'</span><span class="go">'+esc(ceYtLabel(y))+'</span></button>'; }).join('')+'</div>';
+    setText('ceSub', '');
+    return html+'</div>';
+  }
+  var CE_PL_STAGE={script:'needs script', film:'to film', upload:'to upload', editing:'editing', review:'pick a version', approved:'booking', trialing:'trialling', scheduled:'scheduled', posted:'posted', needs_you:'needs you'};
+  function ceYtLabel(y){ var s=CE_YT.find(function(x){ return x[0]===y.stage; }); return s?s[1]:'Idea'; }
+  function cePlDay(y, a, b){ return ['postDate','editDate','filmDate'].map(function(k){ return y[k]; }).find(function(d){ return HQ.isDayKey(d)&&d>=a&&d<=b; })||null; }
+  function ceYtForm(y){
+    var id=y.id||'new', g=function(k){ return esc(y[k]||''); };
+    return '<form class="ce-yt-form" data-ce-ytform="'+esc(id)+'"><label class="ce-when wide"><span>YouTube video</span><input class="input" name="title" maxlength="140" value="'+g('title')+'" placeholder="Title"></label>'
+      +'<div class="ce-whens">'+[['filmDate','Film'],['editDate','Edit'],['postDate','Post']].map(function(f){ return '<label class="ce-when"><span>'+f[1]+'</span><input class="input" type="date" name="'+f[0]+'" value="'+g(f[0])+'"></label>'; }).join('')+'<label class="ce-when"><span>Stage</span><select class="input" name="stage">'+CE_YT.map(function(s){ return '<option value="'+s[0]+'"'+((y.stage||'idea')===s[0]?' selected':'')+'>'+s[1]+'</option>'; }).join('')+'</select></label></div>'
+      +'<label class="ce-when wide"><span>Notes</span><textarea class="input" name="notes" rows="2" maxlength="4000">'+g('notes')+'</textarea></label><label class="ce-when wide"><span>Link (if there is one)</span><input class="input" name="url" type="url" value="'+g('url')+'"></label>'
+      +'<div class="ce-fbrow">'+(isAdmin?'<button type="submit" class="btn primary">Save</button>':'')+'<button type="button" class="btn" data-ce-ytclose>Close</button>'+(isAdmin&&y.id?'<button type="button" class="btn" data-ce-ytdel="'+esc(y.id)+'">Remove</button>':'')+'</div></form>';
+  }
+  // Saves one change against the live list, so a second device never loses a video.
+  async function ceYtSave(fn, msg){
+    if(!isAdmin||!db) return false;
+    try{ var ref=db.doc('meta/youtubePlan'), snap=await ref.get(), cur=snap.exists?(snap.data().items||[]):[], items=fn(cur.slice()); await ref.update({items:items, updatedAt:ceNowIso()}); state.youtubePlan=Object.assign({}, state.youtubePlan||{}, {items:items}); cePl.msg=msg||''; renderNow('content'); return true; }
+    catch(e){ cePl.msg='Couldn’t save: '+(e.message||e); renderNow('content'); return false; }
+  }
+  document.addEventListener('click', function(ev){ var t=ev.target; if(!t.closest) return; var x;
+    if(t.closest('[data-ce-ytnew]')){ cePl.yt='new'; cePl.msg=''; renderNow('content'); var i=document.querySelector('[data-ce-ytform="new"] [name="title"]'); if(i) i.focus(); return; }
+    if((x=t.closest('[data-ce-ytopen]'))){ var id=x.getAttribute('data-ce-ytopen'); cePl.yt=cePl.yt===id?null:id; cePl.msg=''; renderNow('content'); var f=document.querySelector('[data-ce-ytform]'); if(f) try{ f.scrollIntoView({block:'nearest'}); }catch(e){} return; }
+    if(t.closest('[data-ce-ytclose]')){ cePl.yt=null; renderNow('content'); return; }
+    if((x=t.closest('[data-ce-ytdel]'))){ if(x.getAttribute('data-sure')!=='1'){ x.setAttribute('data-sure','1'); x.textContent='Tap again to remove'; return; } var rid=x.getAttribute('data-ce-ytdel'); cePl.yt=null; ceYtSave(function(l){ return l.filter(function(y){ return y.id!==rid; }); }, 'Removed.'); return; }
+    if(t.closest('[data-ce-plempty]')){ cePl.empty=!cePl.empty; renderNow('content'); return; }
+    if(t.closest('#ceMoreBtn')){ var seg=$('ceViewSeg'), on=!seg.classList.contains('all'); seg.classList.toggle('all', on); $('ceMoreBtn').setAttribute('aria-expanded', on?'true':'false'); return; }
+  });
+  document.addEventListener('submit', function(ev){ var f=ev.target; if(!f.matches||!f.matches('[data-ce-ytform]')) return; ev.preventDefault();
+    var id=f.getAttribute('data-ce-ytform'), v={}; ['title','filmDate','editDate','postDate','stage','notes','url'].forEach(function(k){ v[k]=(f.elements[k].value||'').trim()||null; });
+    if(!v.title){ f.elements.title.focus(); return; }
+    if(v.url&&!/^https?:\/\//i.test(v.url)) v.url='https://'+v.url;
+    var btn=f.querySelector('[type=submit]'); if(btn) btn.disabled=true; if(document.activeElement) document.activeElement.blur(); cePl.yt=null;
+    ceYtSave(function(l){ if(id==='new'){ l.push(Object.assign({id:'yt-'+Date.now().toString(36), createdAt:ceNowIso()}, v)); return l; } return l.map(function(y){ return y.id===id?Object.assign({}, y, v, {editedAt:ceNowIso()}):y; }); }, 'Saved.').then(function(ok){ if(!ok){ cePl.yt=id; renderNow('content'); } });
+  });
+  document.addEventListener('change', function(ev){ var t=ev.target; if(!t.getAttribute||!t.value) return; ['filmDate','editDate','postDate'].forEach(function(k){ var id=t.getAttribute('data-ce-ytday-'+k); if(id) ceYtSave(function(l){ return l.map(function(y){ if(y.id!==id) return y; var c={}; c[k]=t.value==='__none'?null:t.value; return Object.assign({}, y, c); }); }, 'Saved.'); }); });
   function ceRenderPlanner(){
-    var head='<div class="chart-head"><div><h2>Calendar</h2><p class="rule" style="margin-top:4px">Every video from script to posted, one bubble each, on the day it posts. Drag a bubble to another day or into Pending scheduling (on a phone: press and hold it, then drag). Tap it for everything else; tick bubbles to change several at once.</p></div></div>';
+    var head='<div class="chart-head"><div><h2>Calendar</h2><p class="rule" style="margin-top:4px">Drag a video to another day. Tap it to open it.</p></div></div>';
     var st=ceLoadState('contentQueue'); if(st!=='ok'){ setText('ceSub', st==='loading'?'Loading…':'Sync error'); return '<div class="panel">'+head+ceStateBox(st,'the calendar')+'</div>'; }
     var all=(state.contentQueue||[]).filter(function(q){ return q && q.status!=='skipped'; });
     var today=HQ.sydNow().key, ws=HQ.addDays(HQ.weekStart(today), cePlan.offset*7), we=HQ.addDays(ws, cePlan.span-1), days=HQ.dayRange(ws,we);
@@ -5731,6 +5999,7 @@ table.scores td{border-color:var(--border);}
     doc('meta/contentBatch', 'content', function(d){ state.contentBatch=d; state.contentMetaLoaded.batch=true; });
     sub(db.collection('content_sounds').limit(200), 'content', 'contentSounds');
     doc('meta/autopost', 'content', function(d){ state.contentAutopost=d; state.contentMetaLoaded.autopost=true; });
+    doc('meta/youtubePlan', 'content', function(d){ state.youtubePlan=d; });
     doc('meta/posting', 'content', function(d){ state.contentPosting=d; state.contentMetaLoaded.posting=true; });
     doc('meta/goal', 'meta', function(d){ state.goal=d; });
     doc('meta/scorecard', 'meta', function(d){ state.scorecardMeta=d; });

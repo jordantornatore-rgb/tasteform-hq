@@ -48,6 +48,8 @@ function check(name, fn) { try { fn(); passed++; } catch (e) { failed++; console
     async function soundEditor(id) {
       await page.evaluate((id) => { const b = document.createElement('button'); b.setAttribute('data-ce-open', id); b.id = '__open'; document.getElementById('viewContent').appendChild(b); }, id);
       await page.evaluate(() => { const b = document.getElementById('__open'); b.click(); b.remove(); });
+      await page.waitForSelector('#ceSheet .ce-sec', { timeout: 5000 });
+      await page.evaluate(() => document.querySelectorAll('#ceSheet .ce-sec:not([open]) > summary').forEach(x => { if (/Caption/.test(x.textContent)) x.click(); })); // folded since 30 Nov 2026
       await page.waitForSelector('#ceSheet [data-ce-edit="sound"]', { timeout: 5000 });
       await page.click('#ceSheet [data-ce-edit="sound"]');
       await page.waitForSelector('#ceSheet [data-ce-editor="sound"]', { timeout: 5000 });

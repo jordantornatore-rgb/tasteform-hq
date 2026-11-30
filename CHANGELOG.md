@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.25.0 — 30 Nov 2026 (Content Engine, clean pass)
+
+- **Plan** is the new first tab: Ready for you, the next 10 days (Film / Edit / Post, reels and YouTube), and a No day yet list. Empty slots are hidden until asked for. Library, This week, Performance, Scanner and Lead magnets moved under More.
+- **Reel page**: one action on top (video, version, when, post or trial). Everything else is folded.
+- **Post this version**: pick any version (spares too), a day and a time, with no trials. Works on a pulled, unapproved or trialing reel (`posting.skipTrials`, handled by `schedule.mjs`).
+- **YouTube planning** in `meta/youtubePlan` (title, film / edit / post days, stage, notes, link; no video needed). Reels gain `editDate`.
+
 ## 3.24.0 — 26 Nov 2026 (Loom system)
 
 - Reply page **Yes, book a 1:1** now shows the **Tuesday 1:1 (20 min)** calendar, with the copy "Tuesday nights, 5:30–9pm".
