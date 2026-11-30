@@ -58,7 +58,7 @@
     <p class="sub">Watch this first. Everything below it is optional.</p>
     <div class="video"><iframe id="vid" title="Check-in reply video" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></div>
     <div class="note" id="note" hidden></div>
-    <div class="row" id="openLoomRow" hidden><a class="btn" id="openLoom" target="_blank" rel="noopener">Open the video in Loom</a></div>
+    <div class="row" id="openLoomRow" hidden><a class="btn" id="openLoom" target="_blank" rel="noopener">Video not loading? Open it in Loom</a></div>
 
     <div class="divider">After you've watched</div>
 
@@ -132,7 +132,7 @@
     if(d.name) $('hello').textContent='Hey '+d.name+', here\'s your reply';
     var e=embed(d.loom);
     if(e) $('vid').src=e; else { $('vid').parentNode.hidden=true; }
-    if(d.loom){ $('openLoom').href=d.loom; $('openLoomRow').hidden=!!e; }
+    if(d.loom){ $('openLoom').href=d.loom; $('openLoomRow').hidden=false; }
     if(d.note){ $('note').textContent=d.note; $('note').hidden=false; }
     if(d.rating) setRate(d.rating);
     if(d.question){ $('asked').textContent='You asked: '+d.question; $('asked').hidden=false; }
