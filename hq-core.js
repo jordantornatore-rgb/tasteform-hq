@@ -509,15 +509,19 @@
   // 2026 he marks new calls in GHL himself. manual.calls = [{ id, label, date, showed, closed }] (he can change dates
   // on the Leads page); manual.days = { day: { showed, noShow, closed } } is the older form. A day GHL already marked
   // keeps GHL's numbers; a hand-entered call on a day GHL has no call for adds the call.
+  // A call can carry its own funnel (c.funnel, e.g. 'bio', 'paid_direct') and ad (c.ad) so CAC and cost per call land on
+  // the right funnel. c.inGhl === false = the call never went through a GHL calendar (e.g. a lead who rang straight from
+  // an ad): it also adds a booked + held call, and it still counts on a day GHL has marked.
   HQ.ghlManualDays = function (manual) {
     var out = {};
     if (!manual) return out;
-    Object.keys(manual.days || {}).forEach(function (k) { var x = manual.days[k] || {}; out[k] = { showed: +x.showed || 0, noShow: +x.noShow || 0, closed: +x.closed || 0 }; });
+    var day = function (k) { return out[k] || (out[k] = { showed: 0, noShow: 0, closed: 0, booked: 0, held: 0, calls: [] }); };
+    Object.keys(manual.days || {}).forEach(function (k) { var x = manual.days[k] || {}, d = day(k); d.showed += +x.showed || 0; d.noShow += +x.noShow || 0; d.closed += +x.closed || 0; d.calls.push({ funnel: null, inGhl: true, showed: +x.showed || 0, noShow: +x.noShow || 0, closed: +x.closed || 0, booked: 0 }); });
     (manual.calls || []).forEach(function (c) {
       if (!c || !HQ.isDayKey(c.date)) return;
-      var d = out[c.date] || (out[c.date] = { showed: 0, noShow: 0, closed: 0 });
-      if (c.showed) d.showed++; else d.noShow++;
-      if (c.showed && c.closed) d.closed++;
+      var d = day(c.date), sh = c.showed ? 1 : 0, cl = c.showed && c.closed ? 1 : 0, off = c.inGhl === false ? 1 : 0;
+      d.showed += sh; d.noShow += 1 - sh; d.closed += cl; d.booked += off; d.held += off;
+      d.calls.push({ funnel: c.funnel || null, inGhl: c.inGhl !== false, showed: sh, noShow: 1 - sh, closed: cl, booked: off });
     });
     return out;
   };
@@ -527,14 +531,25 @@
     var days = {};
     Object.keys(ghl.days).forEach(function (k) { days[k] = ghl.days[k]; });
     Object.keys(md).forEach(function (k) {
-      var g = days[k] || { booked: 0, held: 0, showed: 0, noShow: 0, unmarked: 0, closed: 0, byFunnel: {} }, x = md[k];
-      if ((g.showed || 0) + (g.noShow || 0) > 0) return;
-      var s = x.showed, ns = x.noShow, c = x.closed, d = Object.assign({}, g);
-      d.held = Math.max(g.held || 0, s + ns); d.showed = s; d.noShow = ns; d.unmarked = Math.max(0, d.held - s - ns); d.closed = (g.closed || 0) + c;
-      var bf = {}; Object.keys(g.byFunnel || {}).forEach(function (f) { bf[f] = Object.assign({}, g.byFunnel[f]); });
-      var f = Object.keys(bf)[0] || 'unknown';
-      bf[f] = Object.assign({ booked: 0, held: 0, showed: 0, noShow: 0, closed: 0 }, bf[f]);
-      bf[f].showed += s; bf[f].noShow += ns; bf[f].closed += c; bf[f].held = Math.max(bf[f].held || 0, s + ns);
+      var g = days[k] || { booked: 0, held: 0, showed: 0, noShow: 0, unmarked: 0, closed: 0, byFunnel: {} };
+      var ghlMarked = (g.showed || 0) + (g.noShow || 0) > 0;
+      // a day GHL already marked keeps GHL's numbers for GHL calls; calls that never touched GHL still add
+      var calls = md[k].calls.filter(function (c) { return !ghlMarked || !c.inGhl; });
+      if (!calls.length) return;
+      var d = Object.assign({}, g), bf = {};
+      Object.keys(g.byFunnel || {}).forEach(function (f) { bf[f] = Object.assign({}, g.byFunnel[f]); });
+      var first = Object.keys(bf)[0] || 'unknown';
+      var s = 0, ns = 0, c = 0, b = 0, h = 0;
+      calls.forEach(function (x) {
+        var f = x.funnel || first, y = bf[f] = Object.assign({ booked: 0, held: 0, showed: 0, noShow: 0, closed: 0 }, bf[f]);
+        y.showed += x.showed; y.noShow += x.noShow; y.closed += x.closed; y.booked += x.booked;
+        y.held = Math.max((y.held || 0) + (x.inGhl ? 0 : 1), y.showed + y.noShow);
+        s += x.showed; ns += x.noShow; c += x.closed; b += x.booked; h += x.inGhl ? 0 : 1;
+      });
+      d.booked = (g.booked || 0) + b;
+      d.held = Math.max((g.held || 0) + h, (ghlMarked ? (g.showed || 0) + (g.noShow || 0) : 0) + s + ns);
+      d.showed = (ghlMarked ? g.showed || 0 : 0) + s; d.noShow = (ghlMarked ? g.noShow || 0 : 0) + ns;
+      d.unmarked = Math.max(0, d.held - d.showed - d.noShow); d.closed = (g.closed || 0) + c;
       d.byFunnel = bf; d.manual = true; days[k] = d;
     });
     return Object.assign({}, ghl, { days: days });
@@ -1479,6 +1494,9 @@
     var n = String(name || '').toLowerCase();
     if (/fast\s*-?_?track/.test(n)) return 'paid_direct';
     if (/compounding/.test(n)) return 'paid_indirect';
+    // instant-form lead ads and DM ads start a conversation straight away = direct; VSL reels send people to a video first = indirect
+    if (/instant\s*form|angle\s*test|\bdm\b/.test(n)) return 'paid_direct';
+    if (/\bvsl\b/.test(n)) return 'paid_indirect';
     return null;
   };
   HQ.monthBounds = function (ym) {

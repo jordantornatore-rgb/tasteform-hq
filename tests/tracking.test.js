@@ -50,6 +50,13 @@ check('refunds all time passed through', () => assert.strictEqual(P.sales.refund
   const G2 = HQ.applyGhlManual(ghl, { calls: [{ date: '2026-10-19', showed: true, closed: true }, { date: '2026-10-19', showed: false }, { date: 'bad', showed: true }] });
   check('calls list: counted by date', () => { const d = G2.days['2026-10-19']; assert.deepStrictEqual([d.showed, d.noShow, d.closed, d.unmarked], [1, 1, 1, 2]); });
   check('ghl untouched without manual', () => assert.strictEqual(HQ.applyGhlManual(ghl, null), ghl));
+  const ghl3 = { connected: true, days: { '2026-12-01': { booked: 2, held: 1, showed: 0, noShow: 0, unmarked: 1, closed: 0, byFunnel: { bio: { booked: 0, held: 1, showed: 0, noShow: 0, closed: 0 }, unknown: { booked: 2, held: 0, showed: 0, noShow: 0, closed: 0 } } } } };
+  const G3 = HQ.applyGhlManual(ghl3, { calls: [{ date: '2026-12-01', showed: true, closed: true, funnel: 'bio' }, { date: '2026-12-01', showed: true, closed: true, funnel: 'paid_direct', inGhl: false }] });
+  check('calls with a funnel land on that funnel; a call outside GHL adds booked + held', () => { const d = G3.days['2026-12-01']; assert.deepStrictEqual([d.booked, d.held, d.showed, d.closed, d.unmarked], [3, 2, 2, 2, 0]); assert.deepStrictEqual([d.byFunnel.bio.showed, d.byFunnel.bio.closed, d.byFunnel.bio.held], [1, 1, 1]); assert.deepStrictEqual([d.byFunnel.paid_direct.booked, d.byFunnel.paid_direct.held, d.byFunnel.paid_direct.showed, d.byFunnel.paid_direct.closed], [1, 1, 1, 1]); });
+  const ghl4 = { connected: true, days: { '2026-12-01': { booked: 1, held: 1, showed: 1, noShow: 0, unmarked: 0, closed: 1, byFunnel: { bio: { booked: 1, held: 1, showed: 1, noShow: 0, closed: 1 } } } } };
+  const G4 = HQ.applyGhlManual(ghl4, { calls: [{ date: '2026-12-01', showed: true, closed: true, funnel: 'bio' }, { date: '2026-12-01', showed: true, closed: true, funnel: 'paid_direct', inGhl: false }] });
+  check('once GHL marks the day, GHL calls come from GHL but an outside-GHL call still adds', () => { const d = G4.days['2026-12-01']; assert.deepStrictEqual([d.showed, d.closed, d.byFunnel.bio.closed, d.byFunnel.paid_direct.closed], [2, 2, 1, 1]); });
+  check('ad campaigns map to funnels', () => { assert.strictEqual(HQ.adFunnelOf('LEADS | Instant Form | Angle test | Nov 26'), 'paid_direct'); assert.strictEqual(HQ.adFunnelOf('Testing DM'), 'paid_direct'); assert.strictEqual(HQ.adFunnelOf('VSL Campaign (Reels)'), 'paid_indirect'); });
 }
 {
   const cu = [{ status: 'Free (affiliate)' }, { status: 'Free (affiliate)' }, { status: 'Free (affiliate)', in1Fit: false }, { status: 'Active' }];
