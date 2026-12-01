@@ -1711,7 +1711,7 @@ table.scores td{border-color:var(--border);}
 /* ===== HQ 4.0: seven sections, Overview, DM desk (1 Dec 2026) ===== */
 #tabRow[hidden]{display:none!important;}
 #navGroups .tab{font-size:15px;min-height:46px;padding:10px 14px;gap:12px;border-radius:10px;} #navGroups .tab svg{width:19px;height:19px;}
-#navGroups .tab[aria-selected="true"]{box-shadow:none;}
+#navGroups .tab[aria-selected="true"]{box-shadow:none;} @media (max-height:700px){ #navGroups .tab{min-height:38px;padding:6px 14px;} .sb-health,.sb-sync{display:none;} }
 .subtabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-bottom:2px;} .subtabs::-webkit-scrollbar{display:none;} .subtabs[hidden]{display:none;}
 .subtabs button{border:0;background:transparent;color:var(--muted);font:600 14px 'Open Sans',sans-serif;padding:9px 15px;min-height:40px;border-radius:10px;cursor:pointer;white-space:nowrap;flex:none;}
 .subtabs button:hover{color:var(--text);} .subtabs button[aria-selected="true"]{background:var(--surface-2);color:var(--text);}
@@ -2714,7 +2714,7 @@ button.ov-c{cursor:pointer;} button.ov-c:hover{border-color:var(--border-strong)
     var cur=NAV.filter(function(g){ return g[2].indexOf(currentView)>=0; })[0], html='', bb='';
     NAV.forEach(function(g){
       var pages=navPages(g); if(!pages.length) return;
-      var n=g[0]==='more'?0:pages.reduce(function(a,v){ return a+navBadge(v); },0), to=pages.indexOf(currentView)>=0?currentView:pages[0], on=cur===g;
+      var n=g[0]==='more'?0:pages.reduce(function(a,v){ return a+(v==='challenge'?0:navBadge(v)); },0), to=pages.indexOf(currentView)>=0?currentView:pages[0], on=cur===g;
       var inner='<svg viewBox="0 0 24 24" aria-hidden="true">'+g[3]+'</svg>', bd=n?'<span class="tab-badge">'+n+'</span>':'';
       html+='<button type="button" class="tab" data-nav="'+to+'" aria-selected="'+on+'"'+(on?' aria-current="page"':'')+'>'+inner+'<span>'+g[1]+'</span>'+bd+'</button>';
       bb+='<button type="button" class="bb" data-nav="'+to+'" aria-selected="'+on+'">'+inner+g[1]+bd+'</button>';
