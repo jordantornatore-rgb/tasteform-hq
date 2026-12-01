@@ -10,7 +10,7 @@
 (function (root) {
   'use strict';
   var HQ = {};
-  HQ.VERSION = '4.1.1';
+  HQ.VERSION = '4.1.2';
   HQ.TZ = 'Australia/Sydney';
 
   /* ---------- text + number formatting ---------- */
@@ -21,6 +21,18 @@
   };
   HQ.pad = function (n) { return (n < 10 ? '0' : '') + n; };
   HQ.isNum = function (v) { return typeof v === 'number' && isFinite(v); };
+  // cash by day: Stripe's stripe_daily plus Newie totals Jordan gives by hand (meta/newie.periods [{from,to,amount}]),
+  // spread evenly over their days because Newie has no export (2 Dec 2026: "last 4 weeks from newie is 3298")
+  HQ.cashDays = function (state) {
+    var sd = Array.isArray(state && state.stripeDaily) ? state.stripeDaily.slice() : [];
+    var nw = state && state.meta && state.meta.newie, per = nw && Array.isArray(nw.periods) ? nw.periods : [];
+    per.forEach(function (p) {
+      if (!p || !p.from || !p.to || !HQ.isNum(+p.amount)) return;
+      var days = [], d = p.from; while (d <= p.to && days.length < 400) { days.push(d); d = HQ.addDays(d, 1); }
+      days.forEach(function (k) { sd.push({ date: k, amount: Math.round(+p.amount / days.length * 100) / 100, payments: 0, newClients: 0, newie: true }); });
+    });
+    return sd.length ? sd : (Array.isArray(state && state.stripeDaily) ? state.stripeDaily : null);
+  };
   // "–" for anything that isn't a real number. Never prints NaN/undefined/null.
   HQ.num = function (v, dp) {
     if (!HQ.isNum(v)) return '–';
@@ -993,7 +1005,7 @@
       if (period === 'month' && mon && HQ.isNum(mon.amount)) sales.headline.value = mon.amount;
       sales.currency = sum.currency || 'AUD';
       // any window: every successful Stripe payment by Sydney day (stripe_daily), net of refunds
-      var sd = Array.isArray(state.stripeDaily) ? state.stripeDaily : null;
+      var sd = HQ.cashDays(state);
       if (sd && sd.length) {
         var cash = function (a, b) { var t = 0, n = 0, nc = 0; sd.forEach(function (r) { var d = r.date || r.id; if (d >= a && d <= b) { t += +r.amount || 0; n += +r.payments || 0; nc += +r.newClients || 0; } }); return { t: Math.round(t * 100) / 100, n: n, nc: nc }; };
         var c0 = cash(R.from, R.to), c1 = cash(R.prevFrom, R.prevTo);
@@ -1072,7 +1084,7 @@
     simple.ceiling = HQ.clientCeiling(simple.newPerMonth, U.months);
     simple.unit = U;
     // 13-week trends for the cards (Monday weeks, this week so far last)
-    var allA = HQ.allApplications(state), sd = Array.isArray(state.stripeDaily) ? state.stripeDaily : null;
+    var allA = HQ.allApplications(state), sd = HQ.cashDays(state);
     simple.trend = {
       leads: HQ.weekly(today, 13, function (a, b) { var g = HQ.ghlSum(ghl, a, b); return allA.filter(function (x) { return x.day >= a && x.day <= b; }).length + (g ? g.paidLeads || 0 : 0); }),
       seen: HQ.weekly(today, 13, function (a, b) { var v = 0, any = false; dated.forEach(function (p) { if (p._day >= a && p._day <= b && HQ.isNum(p.views)) { v += p.views; any = true; } }); return any ? v : 0; }),

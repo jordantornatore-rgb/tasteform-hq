@@ -2665,7 +2665,7 @@ button.ov-c{cursor:pointer;} button.ov-c:hover{border-color:var(--border-strong)
     loaded:{}
   };
   function metaBundle(){
-    return { dmDesk:state.dmDesk||null, igApi:state.igApi||null, dmScan:state.dmMeta, scan:state.scanMeta, igScan:state.igMeta, typeformSync:state.tfMeta, adsSync:state.adsMeta, contentPlan:state.contentPlan, goal:state.goal, deliveryManual:state.deliveryManual||null, ghlSync:HQ.applyGhlManual?HQ.applyGhlManual(state.ghlMeta, state.ghlManual):state.ghlMeta, youtubeSync:state.youtubeMeta||null, scorecard:state.scorecardMeta, costs:state.costsMeta||null, routineCalls:state.routineCalls, morningReport:state.morningReport, stripeSync:state.stripe.meta };
+    return { dmDesk:state.dmDesk||null, igApi:state.igApi||null, newie:state.newie||null, dmScan:state.dmMeta, scan:state.scanMeta, igScan:state.igMeta, typeformSync:state.tfMeta, adsSync:state.adsMeta, contentPlan:state.contentPlan, goal:state.goal, deliveryManual:state.deliveryManual||null, ghlSync:HQ.applyGhlManual?HQ.applyGhlManual(state.ghlMeta, state.ghlManual):state.ghlMeta, youtubeSync:state.youtubeMeta||null, scorecard:state.scorecardMeta, costs:state.costsMeta||null, routineCalls:state.routineCalls, morningReport:state.morningReport, stripeSync:state.stripe.meta };
   }
   function coreState(){ return { dms:state.dms, daily:state.daily, contacts:state.contacts, tfResponses:state.tfResponses, tfDaily:state.tfDaily, igPosts:state.igPosts, igStories:state.igStories, meta:metaBundle(), stripe:state.stripe.summary?{summary:state.stripe.summary, customers:isAdmin?(state.stripe.customers||null):null}:null, dmLoaded:state.dmLoaded }; }
 
@@ -6111,6 +6111,7 @@ button.ov-c{cursor:pointer;} button.ov-c:hover{border-color:var(--border-strong)
     sub(db.collection('hq_dm'), 'desk', 'hqDm');
     doc('meta/dmDesk', 'meta', function(d){ state.dmDesk=d; });
     doc('meta/igApi', 'meta', function(d){ state.igApi=d; });
+    doc('meta/newie', 'meta', function(d){ state.newie=d; markDirty('pillars'); });
     db.doc('setter_targets/current').onSnapshot(function(x){ state.setterTargets=x.exists?x.data():null; markDirty('desk'); }, function(){});
     doc('meta/goal', 'meta', function(d){ state.goal=d; });
     doc('meta/scorecard', 'meta', function(d){ state.scorecardMeta=d; });
@@ -6539,7 +6540,7 @@ button.ov-c{cursor:pointer;} button.ov-c:hover{border-color:var(--border-strong)
       (D.pastStay ? plRow('Months clients who left stayed', 'Stripe, first to last payment · '+num(D.pastStay.n)+' past clients · median '+num(D.pastStay.medianMonths,1), {value:D.pastStay.avgMonths, prev:null}, {fmt:'dp1', go:isAdmin?'stripe':null}) : '')+
       plRow('Paid per client so far', 'average paid per client, all of Stripe', D.ltv, {fmt:'money', go:isAdmin?'stripe':null})+
       plRow('Referrals', 'applications through a referral link', D.referrals)+
-    '</div><p class="pl-note">'+(state.deliveryError?'Couldn’t load client counts ('+esc(state.deliveryError)+'). ':'')+'Active clients come from 1FIT’s active list (checked daily). Money rows come from Stripe until Newie is connected.</p>';
+    '</div><p class="pl-note">'+(state.deliveryError?'Couldn’t load client counts ('+esc(state.deliveryError)+'). ':'')+'Active clients come from 1FIT’s active list (checked daily). Cash collected = Stripe + Newie totals you give me (Newie spread evenly over its weeks).</p>';
     setHtml('plDelivery', html);
   };
 
