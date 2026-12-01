@@ -10,7 +10,7 @@
 (function (root) {
   'use strict';
   var HQ = {};
-  HQ.VERSION = '3.15.3';
+  HQ.VERSION = '4.0.0';
   HQ.TZ = 'Australia/Sydney';
 
   /* ---------- text + number formatting ---------- */
@@ -445,8 +445,8 @@
     rows.push(row('DM backlog (nightly deep pass)', bl && bl.lastScanAt, { notConnected: 'Paused with the DM scan.', schedule: (bl && bl.schedule) || 'nightly 22:40', staleHours: 30, stoppedEarly: early(bl), failed: bl && bl.lastAttemptOk === false ? (bl.lastAttemptNote || 'Last attempt failed.') : null, partial: bl && HQ.isNum(bl.staleRemaining) && bl.staleRemaining > 0 ? bl.staleRemaining + ' leads still older than 24 h; ' + (HQ.isNum(bl.pendingRemaining) ? bl.pendingRemaining + ' placeholders left' : '') : null, items: bl && bl.processed ? Object.keys(bl.processed).reduce(function (a, k) { return a + (HQ.isNum(bl.processed[k]) ? bl.processed[k] : 0); }, 0) + ' rows re-verified' : null, notRun: 'Runs in Chrome on the Mac mini at 22:40. Nothing written yet.' }));
     var sc = meta.scan || null;
     rows.push(row('Likes scan (warm leads)', sc && sc.lastScanAt, { schedule: (sc && sc.schedule) || 'daily 3:15am', staleHours: 30, stoppedEarly: early(sc), failed: sc && sc.lastAttemptOk === false ? (sc.lastAttemptNote || 'Last attempt failed.') : null, partial: sc && sc.partialPosts ? sc.partialPosts + ' big post(s) only partly readable' : null, items: sc && HQ.isNum(sc.windowPosts) ? sc.windowPosts + ' posts, ' + (HQ.isNum(sc.uniqueLikers) ? sc.uniqueLikers + ' likers' : '') : null, notRun: 'Runs in Chrome on the Mac mini. Nothing written yet.' }));
-    var ig = meta.igScan || null;
-    rows.push(row('Content scan (posts & stories)', ig && ig.lastScanAt, { schedule: (ig && ig.schedule) || 'daily 4:30am', staleHours: 30, stoppedEarly: early(ig), failed: ig && ig.lastAttemptOk === false ? (ig.lastAttemptNote || 'Last attempt failed.') : null, partial: ig && ig.backfillComplete === false ? '30-day backfill not finished yet, so older posts are missing.' : null, items: ig ? ((HQ.isNum(ig.postsStored) ? ig.postsStored + ' posts' : '') + (HQ.isNum(ig.storiesStored) ? ', ' + ig.storiesStored + ' stories' : '')) : null, notRun: 'Not scheduled yet.' }));
+    var ig = meta.igScan || null, ia0 = meta.igApi || null;
+    rows.push(row('Content scan (posts & stories)', ig && ig.lastScanAt, { notConnected: ia0 && ia0.ok ? 'Replaced by the Instagram API (30 Nov).' : null, schedule: (ig && ig.schedule) || 'daily 4:30am', staleHours: 30, stoppedEarly: early(ig), failed: ig && ig.lastAttemptOk === false ? (ig.lastAttemptNote || 'Last attempt failed.') : null, partial: ig && ig.backfillComplete === false ? '30-day backfill not finished yet, so older posts are missing.' : null, items: ig ? ((HQ.isNum(ig.postsStored) ? ig.postsStored + ' posts' : '') + (HQ.isNum(ig.storiesStored) ? ', ' + ig.storiesStored + ' stories' : '')) : null, notRun: 'Not scheduled yet.' }));
     var tf = meta.typeformSync || null;
     rows.push(row('Typeform sync (applications)', tf && tf.lastSyncAt, { schedule: 'hourly', staleHours: 3, failed: tf && tf.ok === false ? (tf.error || 'Sync failing.') : null, items: tf && HQ.isNum(tf.responsesStored) ? tf.responsesStored + ' applications' : null }));
     var rc = meta.routineCalls || null;
@@ -459,6 +459,10 @@
     rows.push(row('Stripe sync (revenue)', stp && stp.lastSyncAt, { schedule: 'hourly', staleHours: 3, failed: stp && stp.ok === false && !stp.off ? (stp.error || 'Sync failing.') : null, notConnected: stp && stp.off ? 'Off: payments are moving to Newie.' : ((!stp || stp.connected === false) ? 'Read-only Stripe key not in Vault yet.' : null) }));
     var ghl = meta.ghlSync || null;
     rows.push(row('GoHighLevel pull (calls)', ghl && ghl.lastSyncAt, { schedule: 'hourly', staleHours: 3, failed: ghl && ghl.ok === false ? (ghl.error || 'Sync failing.') : null, notConnected: (!ghl || ghl.connected === false) ? 'No read-only GHL token yet. Answered / booked / showed / closed stay "–".' : null }));
+    var dd = meta.dmDesk || null;
+    rows.push(row('Instagram DMs (GoHighLevel)', dd && (dd.lastSyncAt || dd.lastAttemptAt), { schedule: 'every 10 min', staleHours: 1, failed: dd && dd.ok === false ? (dd.error || 'Sync failing.') : null, partial: dd && dd.backfilled === false ? 'Still loading the last 45 days.' : null }));
+    var ia = meta.igApi || null;
+    rows.push(row('Instagram numbers (API)', ia && (ia.lastHourlyAt || ia.lastAttemptAt), { schedule: 'hourly', staleHours: 3, failed: ia && ia.ok === false ? (ia.error || 'Sync failing.') : null }));
     var order = { red: 0, amber: 1, grey: 2, green: 3 };
     rows.sort(function (a, b) { return order[a.chip] - order[b.chip]; });
     return rows;
@@ -1566,6 +1570,76 @@
     var noNurture = all.filter(function (v) { return v.isLead && v.status === 'open' && !v.nurture && (v.email || v.phone) && v.country !== 'other'; });
     var outside = all.filter(function (v) { return v.country === 'other'; });
     return { all: all, leads: all.filter(function (v) { return v.isLead; }), follow: follow, byReason: byReason, noNurture: noNurture, outside: outside };
+  };
+
+  /* ---------- DM desk (1 Dec 2026): Instagram chats read from GoHighLevel (table hq_dm, function ghl-dms) ----------
+     Jordan starts chats on Instagram himself; the setter replies and follows up. Every count comes from the messages:
+       started   = our first ever message in a chat
+       follow-up = our message after our own unanswered one, at least 6 h later (one per chat per day)
+       reply     = our first message after theirs; its speed is the time they waited
+     Due list: replied then went quiet = 24 h, 3 days, then every 28 days; never replied = 24 h, then every 28 days (Lachy: monthly, four touches). */
+  HQ.DM_FLOORS = { volumeMonth: 100, reply: 25, booked: 30, show: 60, close: 50 };
+  HQ.SETTER_DEFAULTS = { followUps: 20, replyMins: 60, booked: 2 };
+  var DM_H = 3600000;
+  function dmT(v) { var t = v ? Date.parse(v) : NaN; return isNaN(t) ? null : t; }
+  HQ.dmThread = function (r) {
+    var d = r.data || r, ev = (d.events || []).map(function (e) { return { t: dmT(e.t), o: e.d === 'o' }; }).filter(function (e) { return e.t != null; }).sort(function (a, b) { return a.t - b.t; });
+    var x = { id: r.id, name: d.name || 'Instagram user', lead: d.lead === true, leadSet: !!d.leadSet, client: !!d.client, contactId: d.contactId || null, stage: d.stage || null, msgs: d.msgs || [], inbound: d.inbound || 0, outbound: d.outbound || 0,
+      firstT: d.first ? dmT(d.first.t) : null, ours: !!(d.first && d.first.d === 'o'), lastT: dmT(d.lastAt), lastDir: d.lastDir, followedT: dmT(d.followedAt), bookedT: dmT(d.bookedAt), closedT: dmT(d.closedAt), snoozeT: dmT(d.snoozeUntil),
+      followUps: [], replies: [], touches: 0, touchT: null, waitT: null };
+    var firstOut = x.ours ? x.firstT : null;
+    ev.forEach(function (e, i) {
+      var p = ev[i - 1];
+      if (e.o) {
+        if (p && !p.o) { x.replies.push({ t: e.t, mins: Math.max(0, Math.round((e.t - (x.waitT || p.t)) / 60000)) }); x.waitT = null; x.touches = 1; x.touchT = e.t; }
+        else if (p && e.t - p.t >= 6 * DM_H && e.t !== firstOut) { x.followUps.push(e.t); x.touches++; x.touchT = e.t; }
+        else { if (!x.touches) x.touches = 1; x.touchT = e.t; }
+      } else { if (x.waitT == null) x.waitT = e.t; x.touches = 0; }
+    });
+    if (x.lastDir !== 'i') x.waitT = null;
+    x.warm = x.inbound > 0;
+    if (x.followedT && x.lastDir === 'o' && x.followedT > (x.touchT || 0) + 10 * 60000) { x.touches++; x.touchT = x.followedT; }
+    return x;
+  };
+  HQ.dmDesk = function (rows, now, targets) {
+    now = now == null ? Date.now() : now; var T = Object.assign({}, HQ.SETTER_DEFAULTS, targets || {});
+    var all = (rows || []).map(HQ.dmThread), leads = all.filter(function (x) { return x.lead && !x.client; });
+    var today = HQ.sydDay(now), wk = HQ.weekStart(today);
+    var open = function (x) { return !(x.closedT && x.closedT >= (x.lastT || 0)) && !(x.snoozeT && x.snoozeT > now && x.lastDir === 'o'); };
+    var on = function (t) { return t != null && HQ.sydDay(t) === today; };
+    var waiting = leads.filter(function (x) { return x.lastDir === 'i' && x.waitT != null && open(x) && now - x.waitT < 30 * 24 * DM_H && !(x.followedT && x.followedT > (x.lastT || 0)); })
+      .map(function (x) { return Object.assign(x, { waitMins: Math.round((now - x.waitT) / 60000), late: (now - x.waitT) / 60000 > T.replyMins }); }).sort(function (a, b) { return b.waitMins - a.waitMins; });
+    var due = [];
+    leads.forEach(function (x) {
+      if (x.lastDir !== 'o' || !x.touchT || !open(x) || x.bookedT) return;
+      var steps = x.warm ? [24, 72, 672, 672, 672] : [24, 672, 672, 672], h = steps[Math.max(1, x.touches) - 1];
+      if (h == null) return;
+      var at = x.touchT + h * DM_H; if (at > now || now - x.touchT > 120 * 24 * DM_H) return;
+      due.push(Object.assign(x, { dueT: at, overdueDays: Math.floor((now - at) / (24 * DM_H)), quietDays: Math.floor((now - x.touchT) / (24 * DM_H)), touchNo: Math.max(1, x.touches) + 1 }));
+    });
+    // people who talked to us come first, freshest first: they are the likeliest to answer
+    due.sort(function (a, b) { return (b.warm - a.warm) || (b.touchT - a.touchT); });
+    var fuToday = leads.filter(function (x) { return x.followUps.some(on) || (on(x.followedT) && x.lastDir === 'o'); }).length;
+    var rep = []; leads.forEach(function (x) { x.replies.forEach(function (r) { if (on(r.t)) rep.push(r.mins); }); }); rep.sort(function (a, b) { return a - b; });
+    var booked = leads.filter(function (x) { return x.bookedT && HQ.sydDay(x.bookedT) >= wk; }).length;
+    var unsorted = all.filter(function (x) { return !x.lead && !x.leadSet && !x.client && x.lastT && now - x.lastT < 45 * 24 * DM_H; }).sort(function (a, b) { return b.lastT - a.lastT; });
+    return { today: today, weekStart: wk, targets: T, waiting: waiting, late: waiting.filter(function (x) { return x.late; }).length, due: due, dueWarm: due.filter(function (x) { return x.warm; }).length,
+      followUpsToday: fuToday, repliesToday: rep.length, replyMedian: rep.length ? rep[Math.floor((rep.length - 1) / 2)] : null, bookedWeek: booked, startedToday: leads.filter(function (x) { return x.ours && on(x.firstT); }).length, unsorted: unsorted, leads: leads.length };
+  };
+  // DMs started in [from, to], and how many of those people have answered
+  HQ.dmFunnel = function (rows, from, to) {
+    var l = (rows || []).map(HQ.dmThread).filter(function (x) { return x.lead && x.ours && x.firstT != null && HQ.sydDay(x.firstT) >= from && HQ.sydDay(x.firstT) <= to; });
+    var r = l.filter(function (x) { return x.warm; }).length;
+    return { started: l.length, replied: r, replyRate: l.length ? HQ.pct(r, l.length) : null };
+  };
+  // Lachy's scorecard: read top to bottom, fix only the first red number
+  HQ.firstRed = function (f, days) {
+    var F = HQ.DM_FLOORS, need = Math.round(F.volumeMonth * (days || 30) / 30);
+    if (f.started != null && f.started < need) return { k: 'started', text: 'DM volume', need: need };
+    if (f.replyRate != null && f.replyRate < F.reply) return { k: 'replied', text: 'reply rate' };
+    if (f.showRate != null && f.showRate < F.show) return { k: 'showed', text: 'show rate' };
+    if (f.closeRate != null && f.closeRate < F.close) return { k: 'closed', text: 'close rate' };
+    return null;
   };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = HQ;

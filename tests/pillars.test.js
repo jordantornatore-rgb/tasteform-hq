@@ -117,10 +117,10 @@ const FUNNEL_KEYS = ['story', 'bio', 'offplatform', 'paid_direct', 'paid_indirec
     const label = `${name} ${width}${dark ? ' dark' : ''} ${role}`;
     const first = await page.evaluate(() => !document.getElementById('viewHome').hidden);
     check(`${label}: Home is the first page`, () => assert.ok(first));
-    const cards = await page.evaluate(() => [...document.querySelectorAll('#plHome .pl-card .n')].map(e => e.firstChild.textContent));
-    check(`${label}: cards`, () => assert.deepStrictEqual(cards, role === 'admin' ? ['1 · Seen', '2 · Leads', '3 · Cost per client', '4 · Staying'] : ['1 · Seen', '2 · Leads', '4 · Staying']));
-    const todo = await page.evaluate(() => document.querySelectorAll('#plHome .pl-list .pl-row').length);
-    check(`${label}: at most 3 to-dos`, () => assert.ok(todo >= 1 && todo <= 3, String(todo)));
+    const cards = await page.evaluate(() => [...document.querySelectorAll('#plHome .ov-4 .ov-k')].map(e => e.textContent));
+    check(`${label}: cards`, () => assert.deepStrictEqual(cards, role === 'admin' ? ['Paying clients', 'Cash in', 'Leads', 'Waiting on a reply'] : ['Paying clients', 'Leads', 'Waiting on a reply']));
+    const todo = await page.evaluate(() => document.querySelectorAll('#plHome .ov-3 .ov-c:first-child .ov-r').length);
+    check(`${label}: at most 5 to-dos`, () => assert.ok(todo >= 1 && todo <= 5, String(todo)));
     for (const per of ['7', '30', 'month']) {
       await page.evaluate(() => window.__hq.setView('home'));
       await page.click(`#viewHome [data-pl-period="${per}"]`); await page.waitForTimeout(120);
@@ -156,11 +156,11 @@ const FUNNEL_KEYS = ['story', 'bio', 'offplatform', 'paid_direct', 'paid_indirec
       const exp = (fx.tf_responses || []).filter(r => inWin(r.data.submittedAt)).length + (fx.app_sessions || []).filter(r => r.data.submitted && !/test/.test((r.data.utm || {}).utm_content || '') && inWin(r.data.submittedAt)).length
         + (() => { const g = ((fx.meta || []).find(r => r.id === 'ghlSync') || {}).data; let t = 0; if (g && g.days) for (const [k, v] of Object.entries(g.days)) if (k >= from && k <= TODAY) t += v.paidLeads || 0; return t; })();
       await page.evaluate(() => window.__hq.setView('home')); await page.waitForTimeout(60);
-      const got = await page.evaluate(() => document.querySelectorAll('#plHome .pl-card .v')[1].textContent.replace(/[^0-9]/g, ''));
+      const got = await page.evaluate(() => [...document.querySelectorAll('#plHome .ov-4 .ov-c')].find(c => c.querySelector('.ov-k').textContent === 'Leads').querySelector('.ov-v').firstChild.textContent.replace(/[^0-9]/g, ''));
       check(`${label} ${per}: leads card = applications + ad form leads`, () => assert.strictEqual(+got, exp));
     }
     // a card opens its page; the Delivery numbers come from the RPC
-    await page.evaluate(() => window.__hq.setView('home')); await page.click('#plHome .pl-card[data-go="delivery"]'); await page.waitForTimeout(80);
+    await page.evaluate(() => window.__hq.setView('home')); await page.click('#plHome .ov-3 [data-go="delivery"]'); await page.waitForTimeout(80);
     const dv = await page.evaluate(() => ({ hidden: document.getElementById('viewDelivery').hidden, txt: document.getElementById('plDelivery').innerText }));
     check(`${label}: Delivery card opens Delivery`, () => assert.ok(!dv.hidden));
     check(`${label}: active clients from hq_delivery_counts`, () => assert.ok(/Paying clients[\s\S]{0,80}?\b13\b/.test(dv.txt), dv.txt.slice(0, 80)));

@@ -1,0 +1,5 @@
+-- Applied 1 Dec 2026 as migrations setter_desk, hq_dm_sync_merge, hq_dm_sync_privacy, setter_role (see the Supabase migration history for the full text).
+-- Tables: hq_dm (chats from GoHighLevel; a setter only sees lead chats), hq_dm_log (taps), setter_targets (admin edits, everyone signed in reads).
+-- Functions: hq_dm_mark(p_id, p_action) for taps, hq_dm_sync(p_id, p_data) for the ghl-dms function only, is_setter().
+-- Role 'setter': restrictive policies close contacts, content, ads, Instagram and most meta rows to it.
+-- Cron: ghl-dms-10min.
