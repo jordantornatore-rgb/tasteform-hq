@@ -2527,7 +2527,7 @@ button.ov-c{cursor:pointer;} button.ov-c:hover{border-color:var(--border-strong)
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="hq-core.js?v=4.1.1"></script>
+<script src="hq-core.js?v=4.1.2"></script>
 <script>
 /* ---------- auth (Supabase) ---------- */
 (function(){
@@ -6472,19 +6472,23 @@ button.ov-c{cursor:pointer;} button.ov-c:hover{border-color:var(--border-strong)
       return '<div class="pl-step"><div class="row"><span class="tt">'+esc(title)+'</span><span class="vv">'+plVal(x.value)+'</span></div>'+(src?'<div class="src">'+esc(src)+'</div>':'')+bar(x.value)+
         (drill&&drill.length?'<details><summary>What feeds this</summary>'+drill.map(function(r){ return '<div class="dr"><span>'+esc(r[0])+'</span><span>'+r[1]+'</span></div>'; }).join('')+'</details>':'')+'</div>';
     }
-    function conv(label, v){ return '<div class="pl-conv">↓ '+esc(label)+' <b>'+(v==null?'<span class="pl-blank">–</span>':v+'%')+'</b></div>'; }
+    function conv(label, v, tgt){ var t = tgt==null ? '' : ' <span class="'+(v==null?'pl-blank':(v>=tgt?'cac-ok':'cac-over'))+'">· target '+tgt+'%</span>'; return '<div class="pl-conv">↓ '+esc(label)+' <b>'+(v==null?'<span class="pl-blank">–</span>':v+'%')+'</b>'+t+'</div>'; }
+    var FT = HQ.FUNNEL_TARGET, S2 = d.sales || {};
     var src = Object.keys(L.applications.bySource).sort(function(a,b){ return L.applications.bySource[b]-L.applications.bySource[a]; }).map(function(k){ return [k==='link_in_bio'?'Link in bio':(k==='unknown'?'Unknown source':k.replace(/_/g,' ')), num(L.applications.bySource[k])]; });
     var html = funnelChips()+'<div class="pl-funnel">'+
       step('Form views', L.formViews, 'apply page '+num(L.formViews.apply||0)+' + Typeform (barbershop QR) '+num(L.formViews.typeform||0)+' · '+d.range.label, [['Link taps on Instagram', d.traffic.linkTaps.value==null?'–':num(d.traffic.linkTaps.value)], ['Profile visits', d.traffic.profileVisits.value==null?'–':num(d.traffic.profileVisits.value)], ['Before', L.formViews.prev==null?'–':num(L.formViews.prev)]])+
       conv('view → start', L.rates.viewToStart)+
       step('Form starts', L.starts, L.starts.note)+
-      conv('view → apply', L.rates.viewToApply)+
+      conv('start → apply', L.rates.startToApply, FT.startToApply)+
       step('Applications', L.applications, null, src.concat([['Qualified', L.applications.qualified==null?'not marked yet':num(L.applications.qualified)+' of '+num(L.applications.qualifiedOf)], ['Before', L.applications.prev==null?'–':num(L.applications.prev)], ['Plus ad instant-form leads (counted on Home and the Scorecard)', L.paidLeads&&L.paidLeads.value!=null?num(L.paidLeads.value):'–']]))+
-      conv('apply → booked', L.rates.applyToBooked)+
+      conv('apply → booked', L.rates.applyToBooked, FT.applyToBooked)+
       step('Booked calls', L.booked, L.booked.note||'GoHighLevel sales calendar · booked in this window', [['Calls held in this window', L.booked.held==null?'–':num(L.booked.held)], ['Calls in the next 7 days', L.booked.upcoming7==null?'–':num(L.booked.upcoming7)], ['Before', L.booked.prev==null?'–':num(L.booked.prev)], ['Cost per booked call', '<span class="pl-blank">needs ad spend</span>']].concat(DM_SCAN_OK&&L.booked.fromDms!=null?[['From DMs', num(L.booked.fromDms)]]:[]))+
-      conv('show-up rate', L.rates.showRate)+
+      conv('show-up rate', L.rates.showRate, FT.showRate)+
       step('Showed', L.showed, L.showed.note, L.showed.noShow!=null?[['No-shows', num(L.showed.noShow)]]:null)+
-    '</div>';
+      conv('show → close', S2.closeRate?S2.closeRate.value:null, FT.closeRate)+
+      step('Clients', S2.closed||{value:null}, 'moved to Closed / Won in GoHighLevel')+
+    '</div>'+
+    '<p class="pl-note">Target (Lachy): '+FT.ref.starts+' form starts → '+FT.ref.applications+' applications → '+FT.ref.booked+' booked → '+FT.ref.showed+' showed → '+FT.ref.clients+' clients.'+(L.starts.value?' At your '+num(L.starts.value)+' starts that\u2019s '+Math.round(L.starts.value*FT.startToApply/100)+' applications, '+Math.round(L.starts.value*FT.startToApply/100*FT.applyToBooked/100)+' booked, '+Math.round(L.starts.value*FT.startToApply/100*FT.applyToBooked/100*FT.showRate/100)+' showed and '+Math.round(L.starts.value*FT.ref.clients/FT.ref.starts)+' clients.':'')+'</p>';
     html += '<h3 class="pl-h">Instagram outreach (GoHighLevel)</h3><div class="pl-list">'+
       plRow('Conversations started', 'new in the Instagram Leads pipeline', L.outreach)+
       plRow('Replied', 'moved past Outreach', L.replied)+
@@ -6506,7 +6510,7 @@ button.ov-c{cursor:pointer;} button.ov-c:hover{border-color:var(--border-strong)
     html += '<div class="pl-list">'+
       plRow('Cash collected', S.payments?'every Stripe payment · '+num(S.payments.value)+' payments, '+num(S.newPayers.value)+' first-time':'every Stripe payment', S.headline, {fmt:'money', go:'stripe'})+
       plRow('Sales closed', (S.closed.note||'moved to Closed / Won in GHL')+(S.newPayers&&S.newPayers.value&&S.newPayers.value>(S.closed.value||0)?' · Stripe has '+num(S.newPayers.value)+' new paying '+HQ.plural(S.newPayers.value,'client')+' in this window':''), S.closed)+
-      plRow('Close rate', 'closed ÷ calls that showed · plan 50%+', S.closeRate, {fmt:'pct'})+
+      plRow('Close rate', 'closed ÷ calls that showed · target '+HQ.FUNNEL_TARGET.closeRate+'%+', S.closeRate, {fmt:'pct'})+
       plRow('Days from first contact to close', 'GHL lead created → closed', S.daysToClose, {fmt:'dp1', lowerIsBetter:true})+
       plRow('Refunds', S.refundsAllTime!=null?HQ.money(S.refundsAllTime)+' refunded in Stripe all time':null, S.refunds, {fmt:'money', lowerIsBetter:true})+
     '</div>';

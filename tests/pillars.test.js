@@ -86,7 +86,7 @@ const FUNNEL_KEYS = ['story', 'bio', 'offplatform', 'paid_direct', 'paid_indirec
   check('cac: ad spend split by campaign name, this month only', () => { assert.strictEqual(cac.funnels.paid_direct.adSpend, 300); assert.strictEqual(cac.funnels.paid_indirect.adSpend, 0); assert.strictEqual(cac.unassignedAds, 50); });
   check('cac: per funnel = cost / clients', () => { assert.strictEqual(cac.funnels.paid_direct.cac, 300); assert.strictEqual(cac.funnels.story.cac, 20); assert.strictEqual(cac.funnels.bio.cac, null); });
   check('cac: all funnels includes shared + unassigned ads', () => { assert.strictEqual(cac.total.cost, 470); assert.strictEqual(cac.total.clients, 2); assert.strictEqual(cac.total.cac, 235); });
-  check('cac: work back from $250 on plan rates', () => { const b = cac.funnels.paid_direct.back; assert.strictEqual(b.showed, 125); assert.strictEqual(b.booked, 88); assert.strictEqual(b.lead, 50); assert.strictEqual(b.rates.close.own, false); });
+  check('cac: work back from $250 on plan rates', () => { const b = cac.funnels.paid_direct.back; assert.strictEqual(b.showed, 175); assert.strictEqual(b.booked, 123); assert.strictEqual(b.lead, 87); assert.strictEqual(b.rates.close.own, false); });
   check('cac: per lead counts instant forms', () => assert.strictEqual(cac.funnels.paid_direct.perLead, 150));
   check('cac: blank without costs or ads', () => { const c = HQ.computeCac({ meta: { ghlSync: cacGhl }, appSessions: [] }, Date.parse('2026-11-20T03:00:00Z'), '2026-11'); assert.strictEqual(c.total.cac, null); assert.strictEqual(c.funnels.story.cac, null); assert.strictEqual(c.funnels.paid_direct.cac, null); });
   check('adFunnelOf', () => { assert.strictEqual(HQ.adFunnelOf('Fast Track - A2'), 'paid_direct'); assert.strictEqual(HQ.adFunnelOf('fasttrack'), 'paid_direct'); assert.strictEqual(HQ.adFunnelOf('Compounding VSL'), 'paid_indirect'); assert.strictEqual(HQ.adFunnelOf('Retarget'), null); });
@@ -131,7 +131,7 @@ const FUNNEL_KEYS = ['story', 'bio', 'offplatform', 'paid_direct', 'paid_indirec
         check(`${label} ${per} ${v}: shown`, () => assert.ok(!shown.hidden));
         // Lead list parked 13 Nov 2026 (leads live in GHL); re-enable with LEADLIST_ON in index.html
         if (false && v === 'people') check(`${label} ${per} people: follow-up list`, () => assert.ok(/Sam Waiting/.test(shown.txt) && /Pat Applied/.test(shown.txt) && !/Cleo Client/.test(shown.txt), shown.txt.slice(0, 600)));
-        if (v === 'sales') check(`${label} ${per} sales: CAC by funnel + work-back`, () => assert.ok(/Cost per client \(CAC\)/i.test(shown.txt) && /Most you can pay per step/i.test(shown.txt) && /\$50/.test(shown.txt), shown.txt.slice(-600)));
+        if (v === 'sales') check(`${label} ${per} sales: CAC by funnel + work-back`, () => assert.ok(/Cost per client \(CAC\)/i.test(shown.txt) && /Most you can pay per step/i.test(shown.txt) && /\$87/.test(shown.txt), shown.txt.slice(-600)));
         check(`${label} ${per} ${v}: no NaN/undefined/null`, () => assert.ok(!/\bNaN\b|undefined|\bnull\b|Infinity|\[object/.test(shown.txt), (shown.txt.match(/.{0,40}(NaN|undefined|null|Infinity|\[object).{0,40}/) || [''])[0]));
         check(`${label} ${per} ${v}: no DM numbers while the scan is off`, () => assert.ok(!/DMs waiting|From DMs|New conversations/.test(shown.txt)));
         if (width < 500) {

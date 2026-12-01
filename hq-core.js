@@ -969,6 +969,7 @@
       rates: {
         viewToStart: apW.opened ? HQ.pct(apW.started, apW.opened) : null,
         viewToApply: traffic.formViews.value ? HQ.pct(appsAll.length, traffic.formViews.value) : null,
+        startToApply: apW.started ? HQ.pct(apW.submitted, apW.started) : null,
         applyToBooked: G && appsAll.length ? HQ.pct(G.booked, appsAll.length) : null, showRate: G && marked ? HQ.pct(G.showed, marked) : null,
         replyRate: G && G.outreach ? HQ.pct(G.replied, G.outreach) : null
       }
@@ -1394,7 +1395,10 @@
      written by Claude from Jordan's month-end bank statement (no editor cost). Ad spend comes from the Meta sync:
      campaigns named "fasttrack" go to Paid ads · direct, "compounding" to Paid ads · indirect.
      Clients = GHL leads moved to Closed / Won in that month, by funnel. Blank until both halves exist. */
-  HQ.CAC_PLAN = { target: 250, closeRate: 50, showRate: 70, leadToSale: 20 }; // plan: $250 max ad cost per client, 50%+ show to close, 70%+ show rate, 5 leads make a sale
+  HQ.CAC_PLAN = { target: 250, closeRate: 70, showRate: 70, leadToSale: 35 }; // plan: $250 max ad cost per client, 70%+ show to close, 70%+ show rate, 20 applications make 7 sales (2 Dec 2026)
+  // Lachy's application-funnel benchmark (Jordan, 2 Dec 2026): 80 form starts → 20 applications → 7 clients.
+  // Split into stages: 25% start→apply, 70% apply→booked, 70% show-up, 70% show→close (80 → 20 → 14 → 10 → 7).
+  HQ.FUNNEL_TARGET = { startToApply: 25, applyToBooked: 70, showRate: 70, closeRate: 70, ref: { starts: 80, applications: 20, booked: 14, showed: 10, clients: 7 } };
   // Working numbers Jordan set on 13 Nov 2026, used until 1FIT / Stripe / Newie history replaces them.
   // LTV = 4.2 months kept x $125 a week (pre price rise). Old CAC = Meta spend since 1 Jan 2026 (both ad accounts,
   // read in Ads Manager; earlier spend is sunk) / clients who came from ads (Ben R, Aaron A, Sami E, Laini G, Charbel Y).
