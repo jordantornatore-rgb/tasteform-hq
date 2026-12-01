@@ -1707,6 +1707,7 @@ table.scores td{border-color:var(--border);}
   .ce-pl-day{grid-template-columns:46px minmax(0,1fr);gap:8px;} .ce-pl-day .d{font-size:11px;}
   .ce-pl-row{grid-template-columns:42px minmax(0,1fr);gap:8px;padding:6px 4px;} .ce-pl-row .n{white-space:normal;} .ce-pl-row .s{grid-column:2;white-space:normal;margin-top:-4px;} .ce-pl-lr{grid-template-columns:1fr;} .ce-pl-lr .ce-when{flex-basis:90px;}
 }
+.ce-notes{display:flex;flex-direction:column;gap:8px;} .ce-notes textarea{width:100%;min-height:120px;resize:vertical;line-height:1.5;font-size:16px;} .ce-notes .btn{min-height:var(--tap);}
 </style>
 </head>
 <body>
@@ -4064,12 +4065,14 @@ table.scores td{border-color:var(--border);}
     if(wasOpen && el.querySelector('[data-ce-editor]') && ceEdit && ceEdit.id===q.id && !ceEdit.force) return; // an editor is open: keep Jordan's typing
     if(wasOpen && ceRename===q.id && el.querySelector('[data-ce-titlein]') && !ceRenameForce) return;
     if(wasOpen && !ceLmForce && Array.prototype.some.call(el.querySelectorAll('[data-lm-in]'), function(x){ return (x.value && x.defaultValue!==x.value) || x===document.activeElement; })) return;
+    var keepNote=null, nb=wasOpen&&el.getAttribute('data-for')===q.id?el.querySelector('[data-ce-notes]'):null; if(nb && nb===document.activeElement && !ceSheetForce) return;
     if(wasOpen && !ceSheetForce && Date.now()-ceSheetAct>15000 && Array.prototype.some.call(el.querySelectorAll('video'), function(x){ return !x.paused && !x.ended; }) && el.getAttribute('data-for')===q.id) return; // he is watching: don't restart the video
     var ceForced=ceSheetForce; ceSheetForce=false; el.setAttribute('data-for', q.id);
     ceLmForce=false;
     if(ceRename && ceRename!==q.id) ceRename=null; ceRenameForce=false;
     var keepFb=''; if(wasOpen){ var ta=el.querySelector('textarea.ce-fb'); if(ta && ta.value && !ceEdit){ if(!ceForced) return; keepFb=ta.value; } }
     if(ceEdit) ceEdit.force=false;
+    if(nb && nb.value!==nb.defaultValue) keepNote=nb.value;
     var card=el.querySelector('.ce-sheet-card'), sc=card?card.scrollTop:0;
     var date=HQ.isDayKey(q.date)?q.date:null, idx=ceIdx(q.status||'to_film'), posted=cePosted(q), lock=ceLocked(q), canEdit=isAdmin && !posted;
     var p=q.posting||{}, v=q.video||{};
@@ -4138,7 +4141,6 @@ table.scores td{border-color:var(--border);}
     sScr+=ceTypeBlock(q);
     sScr+='<div class="ce-block"><div class="ce-block-head"><span class="ce-k" style="margin:0">Script'+(wc?' · '+wc+' words · ~'+esc(ceReadTime(wc)):'')+'</span><span class="ce-chips">'+(q.script?ceCopyBtn('script', q.script, 'Copy'):'')+(isAdmin&&!posted?'<button type="button" class="btn small" data-ce-script="'+esc(q.id)+'">'+(q.script?'Edit script':'Write script')+'</button>':'')+'</span></div>'+(q.script?'<div class="ce-script-read">'+esc(q.script)+'</div>':'<div class="ce-txt muted">– no script yet. Jordan writes it in the script editor.</div>')+'</div>';
     sScr+='<div class="ce-block"><span class="ce-k">Visual hook</span>'+single(q.visualHook,'visualHook')+'</div>';
-    sScr+='<div class="ce-block"><span class="ce-k">Editing notes</span>'+single(q.editNotes,'editNotes')+'</div>';
     sScr+='<div class="ce-block"><span class="ce-k">CTA / ending line</span>'+single(q.cta||q.ending,'cta')+'</div>';
     if(Array.isArray(q.body)&&q.body.length) sScr+='<div class="ce-block"><span class="ce-k">AI-drafted beats (reference only)</span>'+lines(q.body,'beat')+'</div>';
     if(ceSlotKey(q)==='carousel' || (Array.isArray(q.slides)&&q.slides.length) || (ceEdit&&ceEdit.id===q.id&&ceEdit.section==='slides')) sScr+=block('Slides'+(Array.isArray(q.slides)?' ('+q.slides.length+')':''), lines(q.slides,'slide'), 'slides', Array.isArray(q.slides)?q.slides.map(ceText).join('\n\n'):'', 'slides');
@@ -4151,6 +4153,7 @@ table.scores td{border-color:var(--border);}
       sRes+='<div class="ce-block"><div class="ce-block-head"><span class="ce-k" style="margin:0">Results</span>'+(link?'<a class="ce-a" href="'+esc(link)+'" target="_blank" rel="noopener">Open post ↗</a>':'')+'</div>'+ceMetricsGrid(m)+(m.at24h||m.at7d?'<div class="ce-metrics2">'+(m.at24h?'24h: '+esc(ceMetricsLine(m.at24h)):'24h: –')+' · '+(m.at7d?'7d: '+esc(ceMetricsLine(m.at7d)):'7d: – not pulled yet')+'</div>':'<div class="f-note">– = the pipeline pulls numbers 24 h and 7 d after posting.</div>')+'</div>';
     }
     var eds=ceEdit&&ceEdit.id===q.id?ceEdit.section:null, openFb=(Array.isArray(q.feedback)?q.feedback:[]).filter(function(x){ return !x.resolved; }).length;
+    html+=ceSec(q,'notes','Editing notes', ceText(q.editNotes)?ceText(q.editNotes).split('\n')[0]:'none yet', canEdit?ceNotesBox(q):single(q.editNotes,'editNotes'), !posted && !ceHasVideo(q) && ceSecOpen[q.id+'|notes']!==false);
     html+=ceSec(q,'res','Results','',sRes, posted)
       +ceSec(q,'fb','Ask for changes', openFb?openFb+' being reworked':'', sFb, ceScrollFb||openFb>0)
       +ceSec(q,'cap','Caption & music', ceText(q.caption)?ceText(q.caption).split('\n')[0]:'not written yet', sCap, ['caption','linkedin','sound'].indexOf(eds)>=0)
@@ -4159,6 +4162,8 @@ table.scores td{border-color:var(--border);}
       +ceSec(q,'sch','Trials & schedule details', '', sSch, eds==='platforms'||q.status==='trialing')
       +ceSec(q,'more','More', '', sMore, eds==='meta');
     el.innerHTML='<div class="ce-sheet-card" role="document">'+html+'</div>';
+    if(keepNote!=null){ var tn=el.querySelector('[data-ce-notes]'); if(tn) tn.value=keepNote; }
+    el.hidden=false; el.querySelectorAll('[data-ce-notes]').forEach(ceNotesGrow);
     if(keepFb){ var tk=el.querySelector('textarea.ce-fb'); if(tk) tk.value=keepFb; }
     el.hidden=false; ceAttachSources(el); ceLmLoadPreviews(el);
     var c2=el.querySelector('.ce-sheet-card'); if(c2&&sc) c2.scrollTop=sc;
@@ -4202,6 +4207,30 @@ table.scores td{border-color:var(--border);}
     if(cur&&!hit&&HQ.isDayKey(cur)) o='<option value="'+cur+'" selected>'+esc(HQ.fmtDay(cur,'wd'))+' (passed)</option>'+o;
     return '<label class="ce-when"><span>'+esc(label)+'</span><select class="input" '+attr+'="'+esc(id)+'" aria-label="'+esc(label)+' day">'+o+(cur?'<option value="__none">Clear</option>':'')+'</select></label>';
   }
+  /* Editing notes: one box, editable on the reel page and while footage uploads. Saves itself 2 s after you stop typing. */
+  function ceNotesBox(q){ return '<div class="ce-notes"><textarea class="input" data-ce-notes="'+esc(q.id)+'" maxlength="10000" aria-label="Editing notes" placeholder="Text on screen, B-roll, zooms, music feel…">'+esc(ceText(q.editNotes)||'')+'</textarea><div class="ce-fbrow"><button type="button" class="btn small" data-ce-notesave="'+esc(q.id)+'">Save notes</button><span class="f-note" data-ce-notemsg role="status">Saves as you type.</span></div></div>'; }
+  function ceNotesGrow(t){ t.style.height='auto'; t.style.height=Math.max(120, Math.min(t.scrollHeight+4, 480))+'px'; }
+  function ceNotesMsg(t, text, err){ var box=t.closest('.ce-notes'), m=box&&box.querySelector('[data-ce-notemsg]'); if(m){ m.textContent=text; m.style.color=err?'var(--crit)':''; } }
+  var ceNoteTimers={}, ceNoteChain=Promise.resolve();
+  function ceNotesSave(t){
+    var id=t.getAttribute('data-ce-notes'), val=t.value; clearTimeout(ceNoteTimers[id]); if(!id||!isAdmin||!db) return;
+    if(val===t.defaultValue){ return; }
+    ceNotesMsg(t,'Saving…');
+    ceNoteChain=ceNoteChain.then(async function(){
+      try{ var cur=ceFindSlot(id); if(cur && ceText(cur.editNotes)===val){ return; }
+        var data=await ceInvoke('content-update', {id:id, fields:{editNotes:val}}), q=ceFindSlot(id); if(q) Object.assign(q, data.saved||{}, {editNotes:val});
+        document.querySelectorAll('[data-ce-notes="'+CSS.escape(id)+'"]').forEach(function(x){ x.defaultValue=val; if(x.value===val) ceNotesMsg(x,'Saved'); });
+      }
+      catch(e){ ceNotesMsg(t,'Not saved: '+(e.message||e)+'. Your text is still here, tap Save notes.', true); }
+    });
+  }
+  function ceNotesLater(t){ var id=t.getAttribute('data-ce-notes'); clearTimeout(ceNoteTimers[id]); ceNoteTimers[id]=setTimeout(function(){ ceNotesSave(t); }, 2000); }
+  // "Add a filmed reel": once it's added, the notes field keeps saving while the files upload.
+  function ceNotesAttach(root, id){ var l=root.querySelector('[data-ca-notes]'), t=l&&l.querySelector('[data-ca-f="editNotes"]'); if(!t||l.hidden||t.hasAttribute('data-ce-notes')) return; t.setAttribute('data-ce-notes', id); t.maxLength=10000; var v=t.value; t.defaultValue=v; l.classList.add('ce-notes'); var m=document.createElement('span'); m.className='f-note'; m.setAttribute('data-ce-notemsg',''); m.textContent='You can keep writing while it uploads. Saves as you type.'; l.appendChild(m); }
+  document.addEventListener('input', function(ev){ var t=ev.target; if(t.matches&&t.matches('[data-ce-notes]')){ ceNotesGrow(t); ceNotesMsg(t,'…'); ceNotesLater(t); } });
+  document.addEventListener('focusout', function(ev){ var t=ev.target; if(t.matches&&t.matches('[data-ce-notes]')) ceNotesSave(t); });
+  document.addEventListener('click', function(ev){ var b=ev.target.closest&&ev.target.closest('[data-ce-notesave]'); if(!b) return; var t=b.closest('.ce-notes').querySelector('[data-ce-notes]'); if(t.value===t.defaultValue) ceNotesMsg(t,'Saved'); else ceNotesSave(t); });
+  window.addEventListener('beforeunload', function(ev){ var d=Array.prototype.some.call(document.querySelectorAll('[data-ce-notes]'), function(t){ return t.value!==t.defaultValue; }); if(d){ ev.preventDefault(); ev.returnValue=''; } });
   function ceHero(q){
     var p=q.posting||{}, posted=cePosted(q), lock=ceLocked(q), vs=ceVersions(q), has=vs.length||ceHasVideo(q), h='';
     if(q.status==='skipped') return '<div class="ce-hero"><div class="ce-hero-line">Skipped.</div>'+(isAdmin?'<button type="button" class="btn" data-ce-status="to_film">Bring it back</button>':'')+'</div>';
@@ -5616,6 +5645,7 @@ table.scores td{border-color:var(--border);}
     if(ceSlotKey(q)!=='carousel' && (g('trial')==='on'||g('trial')==='off')){ patch.trialChoice=g('trial'); patch.trialChoiceAt=now; }
     Object.assign(q, patch);
     try{ await db.collection('content_queue').doc(id).update(patch); }catch(e){ say('Couldn’t save: '+(e.message||e), true); btn.disabled=false; btn.textContent='Add reel'; return; }
+    ceNotesAttach(root, id);
     renderNow('content');
     if(src==='mac'){ say('Added. The Mac links "'+folder+'" to this reel within 20 minutes.', false); btn.textContent='Added'; return; }
     // uploads, one after another so a slow connection isn't split 5 ways
@@ -5704,7 +5734,8 @@ table.scores td{border-color:var(--border);}
     var html='<div class="ce-sheet-head"><div><h2>Add footage or photos</h2><div class="ce-meta">'+esc(ceText(q.title)||'This reel')+'. The Mac picks them up within 20 minutes and re-edits with them.</div></div><button type="button" class="icon-btn" data-ce="close" aria-label="Close" id="ceSheetClose">✕</button></div>';
     html+='<div class="ce-editor ce-add">';
     html+='<div class="ce-roles">'+role('overlay','🖼','Photos','Before/afters, food, screenshots. They replace the placeholder cards; a file name like “greek yogurt” or “before” puts each in its spot.','image/*,.heic,video/*')+role('footage','🎥','More footage','Extra clips or B-roll. They’re cut in where they fit your script and notes.','video/*,.mov,.mp4,.m4v')+role('voiceover','🎙','Voiceover','A new voice memo or a video of you talking.','audio/*,video/*,.m4a,.mp3,.wav,.mov,.mp4')+'</div>';
-    html+='<label>Where should they go? (optional)<textarea class="input" data-cm-note data-cs-grow placeholder="e.g. the gym photo is the before, the two desk clips go after the lunch line"></textarea></label>';
+    html+='<div><span class="ce-k">Editing notes</span>'+ceNotesBox(q)+'</div>';
+    html+='<label>Where should these files go? (optional)<textarea class="input" data-cm-note data-cs-grow placeholder="e.g. the gym photo is the before, the two desk clips go after the lunch line"></textarea></label>';
     html+='<div class="f-note" data-ca-skip role="status"></div>';
     html+='<div class="acts"><button type="button" class="btn primary" data-cm-submit>Upload</button><button type="button" class="btn primary" data-cm-retry hidden>Retry failed</button><button type="button" class="btn" data-cm-back>Back to the reel</button></div><div data-ca-msg role="status"></div><div class="ce-upl" data-ca-progress></div><div class="f-note">Keep HQ open on this screen until the bars finish.</div>';
     html+='</div>';
