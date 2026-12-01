@@ -2527,7 +2527,7 @@ button.ov-c{cursor:pointer;} button.ov-c:hover{border-color:var(--border-strong)
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="hq-core.js?v=4.1.0"></script>
+<script src="hq-core.js?v=4.1.1"></script>
 <script>
 /* ---------- auth (Supabase) ---------- */
 (function(){
@@ -6344,7 +6344,7 @@ button.ov-c{cursor:pointer;} button.ov-c:hover{border-color:var(--border-strong)
   var dkStage = null, dkShow = {waiting:15, due:25, sort:8, stage:25}, dkBusy = {}, dkMenu = null;
   function dkAgo(mins){ return mins<60 ? mins+'m' : (mins<2880 ? Math.round(mins/60)+'h' : Math.round(mins/1440)+'d'); }
   function dkLink(x){ return 'https://app.gohighlevel.com/v2/location/eeJATFo8DFPd1KxRMuDw/conversations/conversations/'+encodeURIComponent(x.id); }
-  function dkMsg(x){ var m=x.msgs&&x.msgs[x.msgs.length-1]; if(!m) return '<div class="sq-m"><em>no text</em></div>'; return '<div class="sq-m">'+(m.d==='o'?'<em>You: </em>':'')+esc(m.m||'')+'</div>'; }
+  function dkMsg(x){ var m=x.msgs&&x.msgs[x.msgs.length-1]; if(!m) return '<div class="sq-m"><em>no text</em></div>'; return '<div class="sq-m">'+(m.d==='o'?'<em>You: </em>':'')+(m.m==='[attachment]'?'<em>voice note, photo or video</em>':esc(m.m||''))+'</div>'; }
   function dkRow(x, kind){
     var chip = kind==='stage' ? '<span class="sq-w">'+esc(relTime(new Date(x.lastT).toISOString())||'')+'</span>' : kind==='waiting' ? '<span class="sq-w '+(x.late?'bad':'ok')+'">waiting '+dkAgo(x.waitMins)+'</span>' : '<span class="sq-w">quiet '+(x.quietDays||1)+'d</span>';
     var acts = [['booked','Call booked'],['snooze','Remind in 7 days'],['close','Not interested']]; if(isAdmin && !setterMode()) acts.push(['not_lead','Not a lead (hide)']);
@@ -6367,7 +6367,7 @@ button.ov-c{cursor:pointer;} button.ov-c:hover{border-color:var(--border-strong)
     var RP=K.repeats||{groups:[],sent:0};
     h+='<div class="ov-g sq-5">'+
       card('Follow-ups today', num(K.followUpsToday)+' <small>/ '+num(T.followUps)+'</small>', num(K.due.length)+' due now', pr(K.followUpsToday,T.followUps))+
-      card('Outreach today', num(K.startedToday)+' <small>/ '+num(T.outreach)+'</small>', RP.sent?'<span class="bad">'+num(RP.sent)+' copy-pasted</span>':'no copy-paste', pr(K.startedToday,T.outreach))+
+      card('Outreach today', num(K.startedToday)+' <small>/ '+num(T.outreach)+'</small>', RP.sent?'<span class="bad">'+num(RP.sent)+' copy-pasted</span>':(RP.checked?num(RP.checked)+' '+HQ.plural(RP.checked,'text','texts')+' checked, no copy-paste':'')+(RP.voice?(RP.checked?', ':'')+num(RP.voice)+' voice notes not checked':''), pr(K.startedToday,T.outreach))+
       card('Waiting on us', num(K.waiting.length), K.late?'<span class="bad">'+num(K.late)+' over '+num(T.replyMins)+' min</span>':'all inside '+num(T.replyMins)+' min', '', K.late>0)+
       card('Reply speed today', K.replyMedian==null?'–':dkAgo(K.replyMedian), K.repliesToday?num(K.repliesToday)+' '+(K.repliesToday===1?'reply':'replies')+', target '+num(T.replyMins)+' min':'no replies yet today', '', K.replyMedian!=null&&K.replyMedian>T.replyMins)+
       card('Calls booked this week', num(K.bookedWeek)+' <small>/ '+num(T.booked)+'</small>', 'tap ⋯ then Call booked', pr(K.bookedWeek,T.booked))+'</div>';
