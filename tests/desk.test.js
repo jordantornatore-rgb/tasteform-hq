@@ -54,6 +54,11 @@ const FX = Object.assign({}, BASE, {
   check('snooze ends when they reply', () => assert.strictEqual(HQ.dmDesk([th('a', [[H(30), 'o'], [H(2), 'i']], { snoozeUntil: H(-90) })], N).waiting.length, 1));
   check('not interested comes back if they message again', () => assert.strictEqual(HQ.dmDesk([th('a', [[H(30), 'o'], [H(2), 'i']], { closedAt: H(20) })], N).waiting.length, 1));
   check('never-ending chasing stops', () => assert.strictEqual(HQ.dmDesk([th('a', [[H(2500), 'o'], [H(2300), 'o'], [H(1500), 'o'], [H(760), 'o'], [H(700), 'o']])], N).due.length, 0));
+  const op = (n, m, ev) => th(n, ev || [[H(1), 'o']], { msgs: [{ d: 'o', t: H(1), m }] });
+  check('copy-paste: names, emoji and case ignored', () => { const r = HQ.dmDesk([op('Sam Lee', 'Yo Sam! saw you follow the page 🔥 what are you working on'), op('Max', 'yo max, saw you follow the page. What are you working on?'), op('Tom', 'hey mate love the fishing pics where was that')], N).repeats; assert.strictEqual(r.sent, 2); assert.strictEqual(r.groups[0].count, 2); });
+  check('copy-paste: replies and voice notes never count', () => { const r = HQ.dmRepeats([1, 2].map(i => ({ id: i, name: 'x' + i, msgs: [{ d: 'i', t: H(2), m: 'hi' }, { d: 'o', t: H(1), m: 'how much are you looking to drop' }] })).concat([3, 4].map(i => ({ id: i, name: 'y', msgs: [{ d: 'o', t: H(1), m: '[attachment]' }] }))), '2026-11-11'); assert.strictEqual(r.sent, 0); });
+  check('pipeline: everyone counted once, in the furthest stage', () => { const g = {}; D.stages.list.forEach(x => g[x.key] = x.people.map(p => p.name).sort().join()); assert.strictEqual(D.stages.total, 7); assert.strictEqual(D.stages.closed, 1); assert.strictEqual(g.opened, 'Cold Carl,Fresh Fred,Nudged Ned'); assert.strictEqual(g.replied, 'Answered Al,Quick Quinn,Quiet Quentin,Waiting Wes'); });
+  check('pipeline: a pick wins, a reply moves a picked opener on, booked beats both', () => { const k = (x, ev) => HQ.dmThread(th('a', ev || [[H(9), 'o'], [H(3), 'i']], x)).stageKey; assert.deepStrictEqual([k({ dmStage: 'pain' }), k({ dmStage: 'opened' }), k({ dmStage: 'goal', bookedAt: H(1) }), k({ msgs: [{ d: 'o', t: H(1), m: 'want to jump on a quick call this week?' }] }), k({ msgs: [{ d: 'o', t: H(1), m: 'https://youtu.be/x' }] }), k({ msgs: [{ d: 'o', t: H(1), m: 'https://youtu.be/x' }] }, [[H(9), 'o']])], ['pain', 'replied', 'booked', 'pitched', 'link_sent', 'opened']); });
   check('first red is volume', () => assert.strictEqual(HQ.firstRed({ started: 8, replyRate: 2 }, 30).k, 'started'));
   const { srv, url } = await serve(); const browser = await pw.chromium.launch(process.env.HQ_CHROME ? { executablePath: process.env.HQ_CHROME } : {});
   for (const [width, role, dark] of [[1380, 'admin', true], [390, 'admin', true], [1380, 'setter', true], [390, 'setter', false]]) {
@@ -67,12 +72,20 @@ const FX = Object.assign({}, BASE, {
       for (const x of ['home', 'stripe', 'clients', 'content', 'ads', 'leadflow', 'funnel']) { await page.evaluate(x => window.__hq.setView(x), x); const ok = await page.evaluate(() => !document.getElementById('viewDesk').hidden); check(`${L}: ${x} refused`, () => assert.ok(ok)); } }
     await page.evaluate(() => window.__hq.setView('desk')); await page.waitForTimeout(200); await shot('desk');
     const d = await page.evaluate(() => ({ t: document.getElementById('deskRoot').innerText, inputs: document.querySelectorAll('[data-dk-target]').length, rows: document.querySelectorAll('[data-dk-row]').length, w: document.documentElement.scrollWidth, html: document.getElementById('deskRoot').innerHTML }));
-    check(`${L}: targets editable by Jordan only`, () => assert.strictEqual(d.inputs, role === 'admin' ? 3 : 0));
+    check(`${L}: targets editable by Jordan only`, () => assert.strictEqual(d.inputs, role === 'admin' ? 4 : 0));
     check(`${L}: saved targets used`, () => assert.ok(/\/ 15/.test(d.t), d.t.slice(0, 200)));
     check(`${L}: chats listed`, () => assert.strictEqual(d.rows, 4));
     check(`${L}: unsorted chats hidden from the setter`, () => assert.strictEqual(/Friend Fay/.test(d.t), role === 'admin'));
     check(`${L}: message text escaped`, () => assert.ok(!/<b>bro/.test(d.html)));
     check(`${L}: no sideways scroll`, () => assert.ok(d.w <= width + 1, String(d.w)));
+    const pipe = await page.evaluate(() => [...document.querySelectorAll('.sq-pipe button')].map(b => b.innerText.replace(/\n+/g, ' ')));
+    check(`${L}: pipeline shows nine stages`, () => { assert.strictEqual(pipe.length, 9); assert.ok(/^3 Opener sent/.test(pipe[0]) && /^4 Replied/.test(pipe[1]), pipe.join('|')); });
+    await page.click('[data-dk-stage="replied"]'); await page.waitForTimeout(100); await shot('stage');
+    const st = await page.evaluate(() => document.querySelectorAll('.sq-stl [data-dk-row]').length); check(`${L}: tapping a stage lists its people`, () => assert.strictEqual(st, 4));
+    await page.selectOption('.sq-stl [data-dk-sel="Quiet Quentin"]', 'goal'); await page.waitForTimeout(250);
+    const mv = await page.evaluate(() => ({ p: [...document.querySelectorAll('.sq-pipe button b')].map(b => b.textContent).slice(0, 3).join(), c: window.__mock.__calls.filter(c => c.rpc === 'hq_dm_mark').map(c => c.args.p_action)[0] }));
+    check(`${L}: moving someone's stage saves`, () => { assert.strictEqual(mv.p, '3,3,1'); assert.strictEqual(mv.c, 'stage:goal'); });
+    await page.click('[data-dk-stage="replied"]'); await page.evaluate(() => { window.__mock.__calls.length = 0; });
     await page.click('[data-dk-row="Waiting Wes"] [data-dk="followed"]'); await page.waitForTimeout(200);
     const after = await page.evaluate(() => ({ gone: !document.querySelector('[data-dk-row="Waiting Wes"]'), call: window.__mock.__calls.filter(c => c.rpc === 'hq_dm_mark') }));
     check(`${L}: tapping Replied clears the row and saves`, () => { assert.ok(after.gone); assert.deepStrictEqual(after.call[0].args, { p_id: 'Waiting Wes', p_action: 'followed' }); });

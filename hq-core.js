@@ -10,7 +10,7 @@
 (function (root) {
   'use strict';
   var HQ = {};
-  HQ.VERSION = '4.0.0';
+  HQ.VERSION = '4.1.0';
   HQ.TZ = 'Australia/Sydney';
 
   /* ---------- text + number formatting ---------- */
@@ -1579,7 +1579,7 @@
        reply     = our first message after theirs; its speed is the time they waited
      Due list: replied then went quiet = 24 h, 3 days, then every 28 days; never replied = 24 h, then every 28 days (Lachy: monthly, four touches). */
   HQ.DM_FLOORS = { volumeMonth: 100, reply: 25, booked: 30, show: 60, close: 50 };
-  HQ.SETTER_DEFAULTS = { followUps: 20, replyMins: 60, booked: 2 };
+  HQ.SETTER_DEFAULTS = { followUps: 40, outreach: 20, replyMins: 60, booked: 2 };
   var DM_H = 3600000;
   function dmT(v) { var t = v ? Date.parse(v) : NaN; return isNaN(t) ? null : t; }
   HQ.dmThread = function (r) {
@@ -1598,8 +1598,47 @@
     });
     if (x.lastDir !== 'i') x.waitT = null;
     x.warm = x.inbound > 0;
+    // pipeline stage (HQ.STAGES): what the setter picked, else read from the messages. A reply or a booked call always moves it on.
+    var auto = x.warm ? 1 : 0;
+    x.msgs.forEach(function (m) { if (m.d !== 'o' || !x.warm) return; var t = String(m.m || ''); if (/https?:\/\/|youtu\.?be|\.com\//i.test(t)) auto = Math.max(auto, HQ.STAGE_INDEX.link_sent); else if (/\b(jump|hop|get) on (a|the) (quick )?(call|phone|zoom)|\bbook (a|you in|in a|in for a) ?(quick )?(call|chat)?|\bquick (call|chat on the phone)/i.test(t)) auto = Math.max(auto, HQ.STAGE_INDEX.pitched); });
+    if (/no.?show/i.test(x.stage || '')) auto = HQ.STAGE_INDEX.booked;
+    var picked = HQ.STAGE_INDEX[d.dmStage];
+    x.stageSet = picked != null; x.stageIdx = picked != null ? Math.max(picked, x.warm ? 1 : 0) : auto;
+    if (x.bookedT) x.stageIdx = Math.max(x.stageIdx, HQ.STAGE_INDEX.booked);
+    x.stageKey = HQ.STAGES[x.stageIdx][0]; x.closed = !!(x.closedT && x.closedT >= (x.lastT || 0));
     if (x.followedT && x.lastDir === 'o' && x.followedT > (x.touchT || 0) + 10 * 60000) { x.touches++; x.touchT = x.followedT; }
     return x;
+  };
+  // who is where in the pipeline right now (each person counted once, in the furthest stage); 'not interested' kept apart
+  HQ.dmStages = function (leads) {
+    var live = leads.filter(function (x) { return !x.closed; });
+    return { total: live.length, closed: leads.length - live.length, list: HQ.STAGES.map(function (s, i) {
+      var l = live.filter(function (x) { return x.stageIdx === i; }).sort(function (a, b) { return (b.lastT || 0) - (a.lastT || 0); });
+      return { key: s[0], label: s[1], count: l.length, people: l };
+    }) };
+  };
+  /* Copy-paste check: Instagram bans accounts that send the same DM over and over. Today's openers and follow-ups are
+     compared with the person's name, emoji, punctuation and case taken out; 80%+ the same words = the same message. */
+  HQ.dmRepeats = function (threads, today) {
+    var list = [];
+    (threads || []).forEach(function (x) {
+      var nm = {}; String(x.name || '').toLowerCase().split(/[^\p{L}\p{N}]+/u).forEach(function (w) { if (w) nm[w] = 1; });
+      (x.msgs || []).forEach(function (m, i) {
+        var t = m.d === 'o' ? Date.parse(m.t) : NaN; if (isNaN(t) || HQ.sydDay(t) !== today) return;
+        var prev = x.msgs[i - 1]; if (prev && prev.d === 'i') return; // a reply to something they said
+        if (prev && t - Date.parse(prev.t) < 6 * 3600000) return; // second bubble of the same message
+        var words = String(m.m || '').toLowerCase().replace(/[’']/g, '').split(/[^\p{L}\p{N}]+/u).filter(function (w) { return w && !nm[w]; });
+        if (words.length < 2 || /^\[/.test(String(m.m || ''))) return;
+        var set = {}; words.forEach(function (w) { set[w] = 1; }); list.push({ id: x.id, name: x.name, text: m.m, set: set, n: Object.keys(set).length });
+      });
+    });
+    var groups = [];
+    list.forEach(function (a) {
+      var g = groups.filter(function (y) { var b = y[0], c = 0; Object.keys(a.set).forEach(function (w) { if (b.set[w]) c++; }); return c / (a.n + b.n - c) >= 0.8; })[0];
+      if (g) g.push(a); else groups.push([a]);
+    });
+    groups = groups.filter(function (g) { return g.length > 1; }).sort(function (a, b) { return b.length - a.length; });
+    return { checked: list.length, sent: groups.reduce(function (n, g) { return n + g.length; }, 0), groups: groups.map(function (g) { return { count: g.length, text: g[0].text, names: g.map(function (x) { return x.name; }) }; }) };
   };
   HQ.dmDesk = function (rows, now, targets) {
     now = now == null ? Date.now() : now; var T = Object.assign({}, HQ.SETTER_DEFAULTS, targets || {});
@@ -1624,7 +1663,7 @@
     var booked = leads.filter(function (x) { return x.bookedT && HQ.sydDay(x.bookedT) >= wk; }).length;
     var unsorted = all.filter(function (x) { return !x.lead && !x.leadSet && !x.client && x.lastT && now - x.lastT < 45 * 24 * DM_H; }).sort(function (a, b) { return b.lastT - a.lastT; });
     return { today: today, weekStart: wk, targets: T, waiting: waiting, late: waiting.filter(function (x) { return x.late; }).length, due: due, dueWarm: due.filter(function (x) { return x.warm; }).length,
-      followUpsToday: fuToday, repliesToday: rep.length, replyMedian: rep.length ? rep[Math.floor((rep.length - 1) / 2)] : null, bookedWeek: booked, startedToday: leads.filter(function (x) { return x.ours && on(x.firstT); }).length, unsorted: unsorted, leads: leads.length };
+      followUpsToday: fuToday, repliesToday: rep.length, replyMedian: rep.length ? rep[Math.floor((rep.length - 1) / 2)] : null, bookedWeek: booked, startedToday: leads.filter(function (x) { return x.ours && on(x.firstT); }).length, unsorted: unsorted, leads: leads.length, repeats: HQ.dmRepeats(leads, today), stages: HQ.dmStages(leads) };
   };
   // DMs started in [from, to], and how many of those people have answered
   HQ.dmFunnel = function (rows, from, to) {

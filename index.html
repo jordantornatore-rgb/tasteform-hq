@@ -1718,7 +1718,7 @@ table.scores td{border-color:var(--border);}
 .subtabs button:focus-visible,[data-nav]:focus-visible{outline:2px solid var(--accent);outline-offset:1px;}
 .sq-preview{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--surface-2);border:1px solid var(--accent);border-radius:12px;padding:10px 14px;font-weight:600;} .sq-preview[hidden]{display:none;}
 .ov,.dk{display:flex;flex-direction:column;gap:16px;}
-.ov-g{display:grid;gap:16px;} .ov-4{grid-template-columns:1.25fr 1.25fr 1fr 1fr;} .ov-3{grid-template-columns:1.15fr 1fr 1fr;} .sq-4{grid-template-columns:repeat(4,1fr);}
+.ov-g{display:grid;gap:16px;} .ov-4{grid-template-columns:1.25fr 1.25fr 1fr 1fr;} .ov-3{grid-template-columns:1.15fr 1fr 1fr;} .sq-4{grid-template-columns:repeat(4,1fr);} .sq-5{grid-template-columns:repeat(5,1fr);} .sq-ban{border-color:var(--crit);}
 .ov-c{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:20px 22px;min-width:0;text-align:left;color:inherit;font:inherit;display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;width:100%;}
 button.ov-c{cursor:pointer;} button.ov-c:hover{border-color:var(--border-strong);} button.ov-c:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
 .ov-k{display:block;color:var(--muted);font-weight:600;font-size:14px;} .ov-v{display:block;font:400 52px/1.1 'Anton',Impact,sans-serif;margin-top:6px;font-variant-numeric:tabular-nums;} .ov-v small{font-size:22px;color:var(--muted);} .ov-v.sm{font-size:40px;}
@@ -1735,9 +1735,11 @@ button.ov-c{cursor:pointer;} button.ov-c:hover{border-color:var(--border-strong)
 .sq-n{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} .sq-n small{display:block;font-weight:500;color:var(--muted);font-size:12.5px;} .sq-m{color:var(--text-2);font-size:14px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.45;min-width:0;} .sq-m em{font-style:normal;color:var(--muted);}
 .sq-w{font-weight:700;font-size:13px;padding:4px 11px;border-radius:20px;background:var(--surface-2);white-space:nowrap;} .sq-w.bad{background:var(--crit-soft);} .sq-w.ok{background:var(--good-soft);}
 .sq-a a.btn{text-decoration:none;} .sq-a{display:flex;gap:8px;align-items:center;flex-wrap:wrap;} .sq-a .btn{min-height:40px;white-space:nowrap;} .sq-more{position:relative;} .sq-more>summary{list-style:none;cursor:pointer;min-height:40px;min-width:40px;display:flex;align-items:center;justify-content:center;border:1px solid var(--border);border-radius:var(--r-s);font-weight:700;} .sq-more>summary::-webkit-details-marker{display:none;} .sq-more>div{position:absolute;right:0;top:44px;z-index:20;background:var(--surface);border:1px solid var(--border-strong);border-radius:10px;padding:6px;display:flex;flex-direction:column;min-width:168px;box-shadow:0 12px 34px rgba(0,0,0,.35);} .sq-more>div button{border:0;background:none;color:inherit;font:600 14px 'Open Sans',sans-serif;text-align:left;padding:11px 12px;border-radius:7px;cursor:pointer;min-height:44px;} .sq-more>div button:hover{background:var(--surface-2);}
+.sq-pipe{display:grid;grid-template-columns:repeat(9,1fr);gap:8px;margin-top:10px;} .sq-pipe button{border:1px solid var(--border);background:transparent;color:inherit;border-radius:12px;padding:12px 10px;text-align:left;cursor:pointer;min-width:0;display:flex;flex-direction:column;gap:4px;font:inherit;} .sq-pipe button:hover{border-color:var(--border-strong);} .sq-pipe button[aria-pressed="true"]{border-color:var(--accent);background:var(--surface-2);} .sq-pipe button:focus-visible{outline:2px solid var(--accent);outline-offset:1px;} .sq-pipe b{font:400 28px/1 'Anton',Impact,sans-serif;font-variant-numeric:tabular-nums;} .sq-pipe span{font-size:12.5px;line-height:1.3;color:var(--muted);min-height:33px;} .sq-pipe i{display:block;height:4px;border-radius:3px;background:var(--border);overflow:hidden;margin-top:auto;} .sq-pipe u{display:block;height:100%;background:var(--accent);} .sq-stl{margin-top:12px;border-top:1px solid var(--border);} .sq-sel{min-height:40px;max-width:150px;font-size:13px;}
 .sq-empty{color:var(--muted);padding:10px 0;} .sq-show{margin-top:10px;}
-@media (max-width:1000px){ .ov-4,.sq-4{grid-template-columns:1fr 1fr;} .ov-3{grid-template-columns:1fr;} }
-@media (max-width:760px){ .ov-g{gap:10px;} .ov-c{padding:15px 16px;border-radius:14px;} .ov-v{font-size:38px;} .ov-v small{font-size:16px;} .ov-f{grid-template-columns:repeat(2,1fr);gap:16px 10px;} .ov-f .n{font-size:34px;} .ov-4{grid-template-columns:1fr 1fr;} .sq-p{grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;} .sq-m{grid-column:1/-1;grid-row:2;} .sq-a{grid-column:1/-1;} .sq-a .btn{flex:1;min-height:44px;} .sq-more>summary{min-height:44px;min-width:44px;} .sq-t input{width:84px;} .bb{font-size:9px!important;letter-spacing:.02em!important;position:relative;} }
+@media (max-width:1250px){ .sq-pipe{grid-template-columns:repeat(5,1fr);} .sq-p{grid-template-columns:minmax(0,1fr) auto;} .sq-m{grid-column:1/-1;grid-row:2;} .sq-a{grid-column:1/-1;} }
+@media (max-width:1000px){ .ov-4,.sq-4{grid-template-columns:1fr 1fr;} .sq-5{grid-template-columns:repeat(3,1fr);} .ov-3{grid-template-columns:1fr;} }
+@media (max-width:760px){ .sq-5{grid-template-columns:1fr 1fr;} .sq-5 > :last-child{grid-column:1/-1;} .sq-pipe{grid-template-columns:repeat(3,1fr)!important;} .sq-sel{flex:1 1 100%;max-width:none;min-height:44px;font-size:16px;} .ov-g{gap:10px;} .ov-c{padding:15px 16px;border-radius:14px;} .ov-v{font-size:38px;} .ov-v small{font-size:16px;} .ov-f{grid-template-columns:repeat(2,1fr);gap:16px 10px;} .ov-f .n{font-size:34px;} .ov-4{grid-template-columns:1fr 1fr;} .sq-p{grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;} .sq-m{grid-column:1/-1;grid-row:2;} .sq-a{grid-column:1/-1;} .sq-a .btn{flex:1;min-height:44px;} .sq-more>summary{min-height:44px;min-width:44px;} .sq-t input{width:84px;} .bb{font-size:9px!important;letter-spacing:.02em!important;position:relative;} }
 </style>
 </head>
 <body>
@@ -2525,7 +2527,7 @@ button.ov-c{cursor:pointer;} button.ov-c:hover{border-color:var(--border-strong)
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="hq-core.js?v=4.0.0"></script>
+<script src="hq-core.js?v=4.1.0"></script>
 <script>
 /* ---------- auth (Supabase) ---------- */
 (function(){
@@ -6339,15 +6341,15 @@ button.ov-c{cursor:pointer;} button.ov-c:hover{border-color:var(--border-strong)
     setHtml('plHome', '<div class="ov">'+html+'</div>');
   };
   /* ---------- DM desk: what the setter works from (targets at the top are Jordan's to change) ---------- */
-  var dkShow = {waiting:15, due:25, sort:8}, dkBusy = {}, dkMenu = null;
+  var dkStage = null, dkShow = {waiting:15, due:25, sort:8, stage:25}, dkBusy = {}, dkMenu = null;
   function dkAgo(mins){ return mins<60 ? mins+'m' : (mins<2880 ? Math.round(mins/60)+'h' : Math.round(mins/1440)+'d'); }
   function dkLink(x){ return 'https://app.gohighlevel.com/v2/location/eeJATFo8DFPd1KxRMuDw/conversations/conversations/'+encodeURIComponent(x.id); }
   function dkMsg(x){ var m=x.msgs&&x.msgs[x.msgs.length-1]; if(!m) return '<div class="sq-m"><em>no text</em></div>'; return '<div class="sq-m">'+(m.d==='o'?'<em>You: </em>':'')+esc(m.m||'')+'</div>'; }
   function dkRow(x, kind){
-    var chip = kind==='waiting' ? '<span class="sq-w '+(x.late?'bad':'ok')+'">waiting '+dkAgo(x.waitMins)+'</span>' : '<span class="sq-w">quiet '+(x.quietDays||1)+'d</span>';
+    var chip = kind==='stage' ? '<span class="sq-w">'+esc(relTime(new Date(x.lastT).toISOString())||'')+'</span>' : kind==='waiting' ? '<span class="sq-w '+(x.late?'bad':'ok')+'">waiting '+dkAgo(x.waitMins)+'</span>' : '<span class="sq-w">quiet '+(x.quietDays||1)+'d</span>';
     var acts = [['booked','Call booked'],['snooze','Remind in 7 days'],['close','Not interested']]; if(isAdmin && !setterMode()) acts.push(['not_lead','Not a lead (hide)']);
-    return '<div class="sq-p" data-dk-row="'+esc(x.id)+'"><div class="sq-n">'+esc(x.name)+'<small>'+(kind==='waiting'?esc(x.stage||'Instagram'):(x.warm?'talked, went quiet':'never replied')+' · message '+x.touchNo)+'</small></div>'+dkMsg(x)+chip+
-      '<div class="sq-a"><a class="btn primary" href="'+dkLink(x)+'" target="_blank" rel="noopener">Open chat</a><button type="button" class="btn" data-dk="followed" data-id="'+esc(x.id)+'"'+(dkBusy[x.id]?' disabled':'')+'>'+(kind==='waiting'?'Replied':'Done')+'</button>'+
+    return '<div class="sq-p" data-dk-row="'+esc(x.id)+'"><div class="sq-n">'+esc(x.name)+'<small>'+(kind!=='due'?(x.lastDir==='i'?'they messaged last':'you messaged last'):(x.warm?'talked, went quiet':'never replied')+' · message '+x.touchNo)+'</small></div>'+dkMsg(x)+chip+
+      '<div class="sq-a"><select class="input sq-sel" data-dk-sel="'+esc(x.id)+'" aria-label="Stage for '+esc(x.name)+'">'+HQ.STAGES.map(function(st){ return '<option value="'+st[0]+'"'+(st[0]===x.stageKey?' selected':'')+'>'+esc(st[1])+'</option>'; }).join('')+'</select><a class="btn primary" href="'+dkLink(x)+'" target="_blank" rel="noopener">Open chat</a><button type="button" class="btn" data-dk="followed" data-id="'+esc(x.id)+'"'+(dkBusy[x.id]?' disabled':'')+'>'+(kind==='waiting'?'Replied':'Done')+'</button>'+
       '<details class="sq-more"'+(dkMenu===x.id?' open':'')+'><summary aria-label="More for '+esc(x.name)+'">⋯</summary><div>'+acts.map(function(a){ return '<button type="button" data-dk="'+a[0]+'" data-id="'+esc(x.id)+'">'+a[1]+'</button>'; }).join('')+'</div></details></div></div>';
   }
   function dkList(title, list, kind, empty){
@@ -6356,17 +6358,23 @@ button.ov-c{cursor:pointer;} button.ov-c:hover{border-color:var(--border-strong)
   }
   RENDER.desk = function(){
     var root=$('deskRoot'), K=state.desk; if(!root) return;
-    if(root.contains(document.activeElement) && document.activeElement.matches('[data-dk-target]')) { dirty.desk=true; return; } // never redraw over a target being typed
+    if(root.contains(document.activeElement) && document.activeElement.matches('[data-dk-target],[data-dk-sel]')) { dirty.desk=true; return; } // never redraw over a target being typed
     if(!K){ root.innerHTML='<div class="ov-c">Loading DMs…</div>'; return; }
     var T=K.targets, mine=isAdmin && !setterMode(), h='';
-    if(mine) h+='<div class="ov-c sq-t"><form id="dkTargets"><b class="sq-h">Setter targets</b><label>Follow-ups a day<input class="input" type="number" min="0" max="500" inputmode="numeric" data-dk-target="followUps" value="'+esc(T.followUps)+'"></label><label>Reply within (min)<input class="input" type="number" min="1" max="1440" inputmode="numeric" data-dk-target="replyMins" value="'+esc(T.replyMins)+'"></label><label>Calls booked a week<input class="input" type="number" min="0" max="100" inputmode="numeric" data-dk-target="booked" value="'+esc(T.booked)+'"></label><span class="sq-st" id="dkSaved" role="status"></span></form><button type="button" class="btn" data-setter-preview="on">See setter’s view</button></div>';
+    if(mine) h+='<div class="ov-c sq-t"><form id="dkTargets"><b class="sq-h">Setter targets</b><label>Follow-ups a day<input class="input" type="number" min="0" max="500" inputmode="numeric" data-dk-target="followUps" value="'+esc(T.followUps)+'"></label><label>Outreach a day<input class="input" type="number" min="0" max="500" inputmode="numeric" data-dk-target="outreach" value="'+esc(T.outreach)+'"></label><label>Reply within (min)<input class="input" type="number" min="1" max="1440" inputmode="numeric" data-dk-target="replyMins" value="'+esc(T.replyMins)+'"></label><label>Calls booked a week<input class="input" type="number" min="0" max="100" inputmode="numeric" data-dk-target="booked" value="'+esc(T.booked)+'"></label><span class="sq-st" id="dkSaved" role="status"></span></form><button type="button" class="btn" data-setter-preview="on">See setter’s view</button></div>';
     var pr=function(n,t){ return '<span class="ov-bar"><i class="'+(t&&n>=t?'ok':'')+'" style="width:'+(t?Math.min(100,Math.round(n/t*100)):0)+'%"></i></span>'; };
     var card=function(k,v,s,b,bad){ return '<div class="ov-c"><span class="ov-k">'+k+'</span><span class="ov-v sm'+(bad?' bad':'')+'">'+v+'</span>'+(b||'')+'<span class="ov-s">'+s+'</span></div>'; };
-    h+='<div class="ov-g sq-4">'+
+    var RP=K.repeats||{groups:[],sent:0};
+    h+='<div class="ov-g sq-5">'+
       card('Follow-ups today', num(K.followUpsToday)+' <small>/ '+num(T.followUps)+'</small>', num(K.due.length)+' due now', pr(K.followUpsToday,T.followUps))+
+      card('Outreach today', num(K.startedToday)+' <small>/ '+num(T.outreach)+'</small>', RP.sent?'<span class="bad">'+num(RP.sent)+' copy-pasted</span>':'no copy-paste', pr(K.startedToday,T.outreach))+
       card('Waiting on us', num(K.waiting.length), K.late?'<span class="bad">'+num(K.late)+' over '+num(T.replyMins)+' min</span>':'all inside '+num(T.replyMins)+' min', '', K.late>0)+
       card('Reply speed today', K.replyMedian==null?'–':dkAgo(K.replyMedian), K.repliesToday?num(K.repliesToday)+' '+(K.repliesToday===1?'reply':'replies')+', target '+num(T.replyMins)+' min':'no replies yet today', '', K.replyMedian!=null&&K.replyMedian>T.replyMins)+
       card('Calls booked this week', num(K.bookedWeek)+' <small>/ '+num(T.booked)+'</small>', 'tap ⋯ then Call booked', pr(K.bookedWeek,T.booked))+'</div>';
+    if(RP.groups.length) h+='<div class="ov-c sq-ban"><h2 class="ov-h"><span class="bad">Same message sent too many times</span></h2><p class="ov-s" style="margin:0 0 8px">Instagram bans accounts for this. Write each one differently.</p>'+RP.groups.slice(0,5).map(function(g){ return '<div class="ov-r"><span class="sq-m">'+esc(g.text)+'</span><b class="bad">'+num(g.count)+'×</b></div>'; }).join('')+'</div>';
+    var SG=K.stages, mxs=Math.max.apply(null, SG.list.map(function(g){ return g.count; }).concat([1]));
+    h+='<div class="ov-c"><h2 class="ov-h">Pipeline <span>'+num(SG.total)+' people'+(SG.closed?', '+num(SG.closed)+' not interested':'')+'</span></h2><div class="sq-pipe" role="group" aria-label="Pipeline stages">'+SG.list.map(function(g){ return '<button type="button" data-dk-stage="'+g.key+'" aria-pressed="'+(dkStage===g.key)+'"><b>'+num(g.count)+'</b><span>'+esc(g.label)+'</span><i><u style="width:'+Math.round(g.count/mxs*100)+'%"></u></i></button>'; }).join('')+'</div>'+
+      (dkStage?'<div class="sq-list sq-stl">'+(function(){ var g=SG.list.filter(function(x){ return x.key===dkStage; })[0], n=dkShow.stage; return (g.people.length?g.people.slice(0,n).map(function(x){ return dkRow(x,'stage'); }).join(''):'<div class="sq-empty">Nobody here.</div>')+(g.people.length>n?'<button type="button" class="btn sq-show" data-dk-more="stage">Show more ('+num(g.people.length-n)+')</button>':''); })()+'</div>':'<p class="ov-s">Tap a stage to see who’s in it.</p>')+'</div>';
     h+=dkList('Reply now', K.waiting, 'waiting', 'Nobody is waiting. Nice.');
     h+=dkList('Follow up', K.due, 'due', 'No follow-ups due.');
     if(mine){
@@ -6379,19 +6387,24 @@ button.ov-c{cursor:pointer;} button.ov-c:hover{border-color:var(--border-strong)
   };
   document.addEventListener('toggle', function(ev){ var t=ev.target; if(!t.classList||!t.classList.contains('sq-more')) return; var r=t.closest('[data-dk-row]'); if(t.open){ dkMenu=r&&r.getAttribute('data-dk-row'); document.querySelectorAll('.sq-more[open]').forEach(function(o){ if(o!==t) o.open=false; }); } else if(dkMenu===(r&&r.getAttribute('data-dk-row'))) dkMenu=null; }, true);
   document.addEventListener('click', async function(ev){
+    var sg=ev.target.closest && ev.target.closest('[data-dk-stage]'); if(sg){ var sk=sg.getAttribute('data-dk-stage'); dkStage=dkStage===sk?null:sk; dkShow.stage=25; renderNow('desk'); return; }
     var mo=ev.target.closest && ev.target.closest('[data-dk-more]'); if(mo){ dkShow[mo.getAttribute('data-dk-more')]+=25; renderNow('desk'); return; }
     var b=ev.target.closest && ev.target.closest('[data-dk]');
     if(!b){ if(ev.target.closest && !ev.target.closest('.sq-more')) document.querySelectorAll('.sq-more[open]').forEach(function(o){ o.open=false; }); return; }
-    var id=b.getAttribute('data-id'), act=b.getAttribute('data-dk'); if(!supaClient || dkBusy[id]) return;
-    dkBusy[id]=1; dkMenu=null; b.disabled=true;
-    var row=(state.hqDm||[]).find(function(x){ return x.id===id; }), before=row?Object.assign({}, row):null, nowI=new Date(Date.now()).toISOString();
-    if(row) Object.assign(row, act==='followed'?{followedAt:nowI}:act==='booked'?{bookedAt:nowI}:act==='snooze'?{snoozeUntil:new Date(Date.now()+7*864e5).toISOString()}:act==='close'?{closedAt:nowI}:{lead:act==='lead', leadSet:true});
+    b.disabled=true; dkMark(b.getAttribute('data-id'), b.getAttribute('data-dk'));
+  });
+  document.addEventListener('change', function(ev){ var t=ev.target; if(t && t.getAttribute && t.getAttribute('data-dk-sel')){ var id=t.getAttribute('data-dk-sel'), v=t.value; t.blur(); dkMark(id, 'stage:'+v); } });
+  async function dkMark(id, act){
+    if(!supaClient || dkBusy[id]) return;
+    dkBusy[id]=1; dkMenu=null;
+    var row=(state.hqDm||[]).find(function(x){ return x.id===id; }), before=row?Object.assign({}, row):null, nowI=new Date(Date.now()).toISOString(), st=act.indexOf('stage:')===0?act.slice(6):null;
+    if(row) Object.assign(row, st?{dmStage:st, bookedAt:(st==='booked'||st==='call')?(row.bookedAt||nowI):null}:act==='followed'?{followedAt:nowI}:act==='booked'?{bookedAt:nowI, dmStage:'booked'}:act==='snooze'?{snoozeUntil:new Date(Date.now()+7*864e5).toISOString()}:act==='close'?{closedAt:nowI}:{lead:act==='lead', leadSet:true});
     dirty.global=true; dirty.home=true; renderNow('desk');
     var err=null; try{ var r=await supaClient.rpc('hq_dm_mark', {p_id:id, p_action:act}); if(r.error) err=r.error.message; }catch(e){ err=e&&e.message||'unknown error'; }
     delete dkBusy[id];
     if(err){ if(row) { Object.keys(row).forEach(function(k){ delete row[k]; }); Object.assign(row, before); } dirty.global=true; renderNow('desk'); setText('dkErr', 'Couldn’t save that: '+err); }
     else renderNow('desk');
-  });
+  }
   var dkTimer=null;
   function dkSave(){
     var T=Object.assign({}, HQ.SETTER_DEFAULTS, state.setterTargets||{}), ok=true;
