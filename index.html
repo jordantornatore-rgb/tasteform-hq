@@ -2293,7 +2293,7 @@ button.ov-c{cursor:pointer;} button.ov-c:hover{border-color:var(--border-strong)
       </div>
       <div class="panel">
         <h2>Campaigns → ad sets → ads</h2>
-        <p class="rule">Tap a campaign to open its ad sets, and an ad set to open its ads. Leads, calls and clients come from GHL, matched to the ad each lead came from; cost = Meta spend in the window ÷ that number.</p>
+        <p class="rule">Tap a campaign to open its ad sets, and an ad set to open its ads. Leads = Meta's count of form fills. Booked calls, shows and clients come from GHL, matched to the ad each lead came from. Cost = Meta spend in the window ÷ that number.</p>
         <div class="seg-filter" role="group" aria-label="Open all" style="margin-bottom:8px"><button type="button" id="adsOpenAll">Open all</button><button type="button" id="adsCloseAll">Close all</button></div>
         <div class="table-wrap"><table class="scores ads-tree"><thead><tr><th>Name</th><th class="num">Spend</th><th class="num">Leads</th><th class="num">Cost / lead</th><th class="num">Booked</th><th class="num">Cost / call</th><th class="num">Showed</th><th class="num">Clients</th><th class="num">Cost / client</th><th class="num">CTR</th></tr></thead><tbody id="adsCampBody"></tbody></table></div>
         <div class="f-note" id="adsCampNote"></div>
@@ -2548,7 +2548,7 @@ button.ov-c{cursor:pointer;} button.ov-c:hover{border-color:var(--border-strong)
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="hq-core.js?v=4.2.2"></script>
+<script src="hq-core.js?v=4.2.3"></script>
 <script>
 /* ---------- auth (Supabase) ---------- */
 (function(){
@@ -3663,7 +3663,7 @@ button.ov-c{cursor:pointer;} button.ov-c:hover{border-color:var(--border-strong)
   function adsRenderTree(W){
     var st=Object.assign({}, plState(), { adsCampaigns:state.adsCampaigns||[], adsItems:state.adsItems||[] });
     var T=HQ.adsTree(st, W.from, W.to), tgt=HQ.CAC_PLAN.target;
-    var cells=function(n){ var t=n.t; return '<td class="num">'+money(t.spend)+'</td><td class="num">'+num(t.leads||t.metaLeads)+(t.leads?'':(t.metaLeads?'<span class="st" title="Meta\'s own count; none matched in GHL yet">meta</span>':''))+'</td>'+adsMoneyCell(n.cpl)+'<td class="num">'+num(t.booked)+'</td>'+adsMoneyCell(n.cpb)+'<td class="num">'+num(t.showed)+'</td><td class="num">'+num(t.clients)+'</td>'+adsMoneyCell(n.cac, tgt); };
+    var cells=function(n){ var t=n.t; return '<td class="num">'+money(t.spend)+'</td><td class="num" title="Meta: '+num(t.metaLeads)+' · tagged in GHL: '+num(t.leads)+'">'+num(t.leadsBest)+'</td>'+adsMoneyCell(n.cpl)+'<td class="num">'+num(t.booked)+'</td>'+adsMoneyCell(n.cpb)+'<td class="num">'+num(t.showed)+'</td><td class="num">'+num(t.clients)+'</td>'+adsMoneyCell(n.cac, tgt); };
     var stat=function(s){ if(!s) return ''; var on=String(s).toUpperCase()==='ACTIVE'; return '<span class="st'+(on?' on':'')+'">'+(on?'live':String(s).toLowerCase().replace(/_/g,' '))+'</span>'; };
     var rows=[];
     T.campaigns.forEach(function(c){
