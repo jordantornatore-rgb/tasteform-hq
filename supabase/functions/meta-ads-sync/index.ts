@@ -39,7 +39,9 @@ function count(actions: any[] | undefined, types: string[]): number {
 }
 // deno-lint-ignore no-explicit-any
 function dayNums(d: any) {
-  const leads = count(d.actions, LEAD_TYPES), convos = count(d.actions, CONVO_TYPES);
+  // Meta reports the SAME lead under several action types ("lead" and "onsite_conversion.lead_grouped" for instant forms),
+  // so take the biggest one, never the sum (summing doubled every lead count until 2 Dec 2026).
+  const leads = Math.max(0, ...LEAD_TYPES.map((t) => count(d.actions, [t]))), convos = count(d.actions, CONVO_TYPES);
   return { spend: Math.round(Number(d.spend || 0) * 100) / 100, results: leads + convos, leads, conversations: convos, impressions: Number(d.impressions || 0), linkClicks: Number(d.inline_link_clicks || 0) };
 }
 async function writeMeta(patch: Record<string, unknown>) {
