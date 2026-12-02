@@ -10,7 +10,7 @@
 (function (root) {
   'use strict';
   var HQ = {};
-  HQ.VERSION = '4.5.2';
+  HQ.VERSION = '4.5.3';
   HQ.TZ = 'Australia/Sydney';
 
   /* ---------- text + number formatting ---------- */
@@ -993,7 +993,8 @@
     // Friday scorecard uses
     var AL = HQ.adLeads(state, ghl, R.from, R.to), ALP = HQ.adLeads(state, ghl, R.prevFrom, R.prevTo), paidL = AL.n, paidLP = ALP.n;
     // DMs we started and who answered: read from the messages (hq_dm), the one source for every page (2 Dec 2026)
-    var DF = Array.isArray(state.hqDm) ? HQ.dmFunnel(state.hqDm, R.from, R.to) : null, DFP = DF && R.prevFrom ? HQ.dmFunnel(state.hqDm, R.prevFrom, R.prevTo) : null;
+    var DF = Array.isArray(state.hqDm) ? HQ.dmFunnel(state.hqDm, R.from, R.to) : null, DFP = DF && R.prevFrom && HQ.dmCovered(state.meta, R.prevFrom) ? HQ.dmFunnel(state.hqDm, R.prevFrom, R.prevTo) : null;
+    if (DF && !HQ.dmCovered(state.meta, R.from)) DF.partial = true;
     var leads = {
       headline: m(appsAll.length + paidL, appsPrev.length + paidLP, { label: 'leads', apps: appsAll.length, paid: paidL, paidSrc: AL.src, paidInGhl: AL.inGhl }),
       paidLeads: m(AL.src ? paidL : null, ALP.src ? paidLP : null, { src: AL.src, inGhl: AL.inGhl }),
@@ -1002,7 +1003,7 @@
       applications: m(appsAll.length, appsPrev.length, { bySource: bySrc, qualified: fitKnown.length ? fitYes : null, qualifiedOf: fitKnown.length }),
       booked: m(booked, GP ? GP.booked : null, { fromDms: dmBooked, note: ghlOn ? null : 'Needs GoHighLevel', held: G ? G.held : null, upcoming7: ghlOn && HQ.isNum(ghl.upcoming7) ? ghl.upcoming7 : null }),
       showed: m(G && marked ? G.showed : null, GP && (GP.showed + GP.noShow) ? GP.showed : null, { note: showNote, noShow: G && marked ? G.noShow : null }),
-      outreach: m(DF ? DF.started : null, DFP ? DFP.started : null, { note: DF ? null : 'DMs not loaded' }),
+      outreach: m(DF ? DF.started : null, DFP ? DFP.started : null, { note: DF ? (DF.partial ? 'chats before ' + state.meta.dmDesk.coverFrom + ' are not loaded, so this is low' : null) : 'DMs not loaded' }),
       replied: m(DF ? DF.replied : null, DFP ? DFP.replied : null),
       costPerBooked: m(null, null, { note: 'Needs ad spend' }),
       rates: {
@@ -1815,6 +1816,7 @@
     return { from: from, to: to, sent: l.length, replied: rep, rate: l.length ? HQ.pct(rep, l.length) : null, openers: out, unknown: unknown.list.length ? fin(unknown) : null };
   };
   // DMs started in [from, to], and how many of those people have answered
+  HQ.dmCovered = function (meta, from) { var c = meta && meta.dmDesk && meta.dmDesk.coverFrom; return !c || from >= c; };
   HQ.dmStarted = function (threads, from, to) {
     return (threads || []).filter(function (x) { if (!(x.lead && !x.client && x.ours && !x.magnet && x.firstT != null)) return false; var k = HQ.sydDay(x.firstT); return k >= from && k <= to; });
   };

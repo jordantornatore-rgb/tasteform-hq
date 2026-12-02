@@ -2553,7 +2553,7 @@ button.ov-c{cursor:pointer;} button.ov-c:hover{border-color:var(--border-strong)
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="hq-core.js?v=4.5.2"></script>
+<script src="hq-core.js?v=4.5.3"></script>
 <script>
 /* ---------- auth (Supabase) ---------- */
 (function(){
@@ -6465,7 +6465,7 @@ button.ov-c{cursor:pointer;} button.ov-c:hover{border-color:var(--border-strong)
       card('Outreach '+esc(W.label), num(K.startedToday)+' <small>/ '+num(tOut)+'</small>', RP.sent?'<span class="bad">'+num(RP.sent)+' copy-pasted</span>':(RP.checked?num(RP.checked)+' '+HQ.plural(RP.checked,'text','texts')+' checked, no copy-paste':'')+(RP.voice?(RP.checked?', ':'')+num(RP.voice)+' voice notes not checked':''), pr(K.startedToday,tOut))+
       card('Waiting on us', num(K.waiting.length), K.late?'<span class="bad">'+num(K.late)+' over '+num(T.replyMins)+' min</span>':'all inside '+num(T.replyMins)+' min', '', K.late>0)+
       card('Reply speed '+esc(W.label), K.replyMedian==null?'–':dkAgo(K.replyMedian), K.repliesToday?num(K.repliesToday)+' '+(K.repliesToday===1?'reply':'replies')+', target '+num(T.replyMins)+' min':'no replies '+(isToday?'yet today':esc(W.label)), '', K.replyMedian!=null&&K.replyMedian>T.replyMins)+
-      (isToday ? card('Calls booked this week', num(K.bookedWeek)+' <small>/ '+num(T.booked)+'</small>', 'tap ⋯ then Call booked', pr(K.bookedWeek,T.booked)) : (function(){ var tb=Math.max(1,Math.round(T.booked*nd/7)); return card('Calls booked '+esc(W.label), num(K.bookedRange)+' <small>/ '+num(tb)+'</small>', 'target '+num(T.booked)+' a week', pr(K.bookedRange,tb)); })())+'</div>';
+      (isToday ? card('Calls booked from DMs · this week', num(K.bookedWeek)+' <small>/ '+num(T.booked)+'</small>', 'chats marked Call booked (⋯) · every call is on Leads', pr(K.bookedWeek,T.booked)) : (function(){ var tb=Math.max(1,Math.round(T.booked*nd/7)); return card('Calls booked from DMs · '+esc(W.label), num(K.bookedRange)+' <small>/ '+num(tb)+'</small>', 'chats marked Call booked · target '+num(T.booked)+' a week', pr(K.bookedRange,tb)); })())+'</div>';
     if(RP.groups.length) h+='<div class="ov-c sq-ban"><h2 class="ov-h"><span class="bad">Same message sent too many times</span></h2><p class="ov-s" style="margin:0 0 8px">Instagram bans accounts for this. Write each one differently.</p>'+RP.groups.slice(0,5).map(function(g){ return '<div class="ov-r"><span class="sq-m">'+esc(g.text)+'</span><b class="bad">'+num(g.count)+'×</b></div>'; }).join('')+'</div>';
     var SG=K.stages, mxs=Math.max.apply(null, SG.list.map(function(g){ return g.count; }).concat([1]));
     h+='<div class="ov-c"><h2 class="ov-h">Pipeline <span>'+num(SG.total)+' people, where they are now'+(SG.closed?', '+num(SG.closed)+' not interested':'')+(SG.magnets?', '+num(SG.magnets)+' recipe-link chats left out':'')+'</span></h2><div class="sq-pipe" role="group" aria-label="Pipeline stages">'+SG.list.map(function(g){ return '<button type="button" data-dk-stage="'+g.key+'" aria-pressed="'+(dkStage===g.key)+'"><b>'+num(g.count)+'</b><span>'+esc(g.label)+'</span><i><u style="width:'+Math.round(g.count/mxs*100)+'%"></u></i></button>'; }).join('')+'</div>'+
@@ -6484,11 +6484,11 @@ button.ov-c{cursor:pointer;} button.ov-c:hover{border-color:var(--border-strong)
   // reply rate by opener: the page's dates when they cover a week or more, else the last 30 days (replies take days)
   function dkOpeners(K){
     var R=K.range, short=(K.days||1)<7, to=R.to, from=short?HQ.addDays(K.today,-29):R.from, n=Math.round((Date.parse(to)-Date.parse(from))/864e5)+1;
-    var O=HQ.dmOpeners(state.hqDm, from, to), P=HQ.dmOpeners(state.hqDm, HQ.addDays(from,-n), HQ.addDays(from,-1));
+    var mb={dmDesk:state.dmDesk}, O=HQ.dmOpeners(state.hqDm, from, to), P=HQ.dmCovered(mb, HQ.addDays(from,-n)) ? HQ.dmOpeners(state.hqDm, HQ.addDays(from,-n), HQ.addDays(from,-1)) : {rate:null, sent:null, replied:null, notLoaded:true};
     var lbl=short?'last 30 days':dkWindow().label, F=HQ.DM_FLOORS.reply;
     var rateCls=function(r){ return r==null?'':(r>=F?'good':'bad'); };
     var h='<div class="ov-c"><h2 class="ov-h">Reply rate by opener <span>'+esc(lbl)+'</span></h2>';
-    h+='<div class="sq-rr"><div><b class="'+rateCls(O.rate)+'">'+(O.rate==null?'–':O.rate+'%')+'</b><span>reply rate · '+num(O.replied)+' of '+num(O.sent)+' new DMs</span></div><div><b>'+(P.rate==null?'–':P.rate+'%')+'</b><span>the '+n+' days before · '+num(P.replied)+' of '+num(P.sent)+'</span></div><div><b>'+F+'%</b><span>floor (Lachy)</span></div></div>';
+    h+='<div class="sq-rr"><div><b class="'+rateCls(O.rate)+'">'+(O.rate==null?'–':O.rate+'%')+'</b><span>reply rate · '+num(O.replied)+' of '+num(O.sent)+' new DMs</span></div><div><b>'+(P.rate==null?'–':P.rate+'%')+'</b><span>the '+n+' days before'+(P.notLoaded?' · chats that old aren’t loaded':' · '+num(P.replied)+' of '+num(P.sent))+'</span></div><div><b>'+F+'%</b><span>floor (Lachy)</span></div></div>';
     if(!O.openers.length && !O.unknown) h+='<div class="sq-empty">No new DMs in this window.</div>';
     else {
       h+='<div class="table-wrap"><table class="scores sq-ot"><thead><tr><th>Opener</th><th class="num">Sent</th><th class="num">Replied</th><th class="num">Reply rate</th><th class="num">Booked</th></tr></thead><tbody>'+
@@ -6608,7 +6608,7 @@ button.ov-c{cursor:pointer;} button.ov-c:hover{border-color:var(--border-strong)
     '</div>'+
     '<p class="pl-note">Target (Lachy): '+FT.ref.starts+' form starts → '+FT.ref.applications+' applications → '+FT.ref.booked+' booked → '+FT.ref.showed+' showed → '+FT.ref.clients+' clients.'+(L.starts.value?' At your '+num(L.starts.value)+' starts that\u2019s '+Math.round(L.starts.value*FT.startToApply/100)+' applications, '+Math.round(L.starts.value*FT.startToApply/100*FT.applyToBooked/100)+' booked, '+Math.round(L.starts.value*FT.startToApply/100*FT.applyToBooked/100*FT.showRate/100)+' showed and '+Math.round(L.starts.value*FT.ref.clients/FT.ref.starts)+' clients.':'')+'</p>';
     html += '<h3 class="pl-h">Instagram outreach</h3><div class="pl-list">'+
-      plRow('DMs you started', 'first message was yours · recipe links and clients left out', L.outreach, {go:'desk'})+
+      plRow('DMs you started', L.outreach.note||'first message was yours · recipe links and clients left out', L.outreach, {go:'desk'})+
       plRow('Replied', 'of those, how many answered', L.replied)+
       plRow('Reply rate', 'replied ÷ started', {value:L.rates.replyRate, prev:null}, {fmt:'pct'})+
     '</div>';
