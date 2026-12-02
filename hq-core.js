@@ -10,7 +10,7 @@
 (function (root) {
   'use strict';
   var HQ = {};
-  HQ.VERSION = '4.2.0';
+  HQ.VERSION = '4.2.1';
   HQ.TZ = 'Australia/Sydney';
 
   /* ---------- text + number formatting ---------- */
@@ -1591,7 +1591,7 @@
     var fin = function (n) {
       var t = n.t; t.spend = Math.round(t.spend * 100) / 100;
       var per = function (x) { return x ? Math.round(t.spend / x * 100) / 100 : null; };
-      n.cpl = per(t.leads || t.metaLeads); n.cpb = per(t.booked); n.cps = per(t.showed); n.cac = per(t.clients);
+      t.leadsBest = Math.max(t.leads, t.metaLeads); n.cpl = per(t.leadsBest); // Meta counts every form fill; GHL only the ones it could tag n.cpb = per(t.booked); n.cps = per(t.showed); n.cac = per(t.clients);
       n.ctr = t.impressions ? Math.round(t.linkClicks / t.impressions * 10000) / 100 : null;
       n.kids = n.kids.filter(function (k) { return k.t.spend > 0 || k.t.leads || k.t.booked || k.t.clients; });
       n.kids.forEach(fin); n.kids.sort(function (a, b) { return b.t.spend - a.t.spend || b.t.leads - a.t.leads; });
