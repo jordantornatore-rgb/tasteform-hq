@@ -2553,7 +2553,7 @@ button.ov-c{cursor:pointer;} button.ov-c:hover{border-color:var(--border-strong)
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="hq-core.js?v=4.5.3"></script>
+<script src="hq-core.js?v=4.5.4"></script>
 <script>
 /* ---------- auth (Supabase) ---------- */
 (function(){
@@ -3957,20 +3957,20 @@ button.ov-c{cursor:pointer;} button.ov-c:hover{border-color:var(--border-strong)
     function gap(a,b){ return Math.round((Date.parse(b+'T00:00:00Z')-Date.parse(a+'T00:00:00Z'))/864e5); }
     function rhythm(x){ var d=x.cadenceDays; if(x.cadence && !/^Every ~/.test(x.cadence)) return x.cadence; if(HQ.isNum(d)&&d>=28.5&&d<=35) return 'Monthly'; return x.cadence||'–'; }
     function when(day){ var n=gap(today, day); return n===0?'today':n===1?'tomorrow':n>0?'in '+n+' days':(-n)+(n===-1?' day':' days')+' late'; }
-    var RV_CHIP={'Active':'good','Overdue':'crit','New':'warn','Paid in full':'good','Stopped paying':'stage','One-off':'stage','Past client':'stage','Not paying on Stripe':'warn','Free (affiliate)':'stage'};
+    var RV_CHIP={'Active':'good','Overdue':'crit','New':'warn','Paid in full':'good','Stopped paying':'stage','One-off':'stage','Past client':'stage','Not paying on Stripe':'warn','Free (affiliate)':'stage','Pays on Newie':'good'};
     var roster=sum.rosterOk===true;
     function isClient(c){ return roster ? c.in1Fit===true : (c.status==='Active'||c.status==='Overdue'||c.status==='New'); }
     function shortDay(d){ return d ? esc(HQ.fmtDay(d,'short'))+' ’'+esc(String(d).slice(2,4)) : '–'; }
     function chip(st){ return '<span class="chip '+(RV_CHIP[st]||'stage')+'">'+esc(st||'–')+'</span>'; }
     function src(x){ return x.nextDueSource==='subscription'?'<span class="chip stage" title="Exact date from the Stripe subscription">Stripe sub</span>':'<span class="chip stage" title="Expected from how often they usually pay">expected</span>'; }
-    var paying=cust.filter(isClient), free=paying.filter(function(c){ return c.status==='Free (affiliate)'; }), onStripe=paying.filter(function(c){ return c.paymentsCount>0 && c.status!=='Not paying on Stripe' && c.status!=='Free (affiliate)'; }), unpaid=paying.length-onStripe.length-free.length;
+    var paying=cust.filter(isClient), free=paying.filter(function(c){ return c.status==='Free (affiliate)'; }), onNewie=paying.filter(function(c){ return c.status==='Pays on Newie'; }), onStripe=paying.filter(function(c){ return c.paymentsCount>0 && c.status!=='Not paying on Stripe' && c.status!=='Free (affiliate)' && c.status!=='Pays on Newie'; }), unpaid=paying.length-onStripe.length-free.length-onNewie.length;
     var due=cust.filter(function(c){ return c.nextDue && c.in1Fit!==false; }).sort(function(a,b){ return String(a.nextDue).localeCompare(String(b.nextDue)); });
     var late=due.filter(function(c){ return c.status==='Overdue'; }), soon=due.filter(function(c){ var n=gap(today,c.nextDue); return c.status!=='Overdue' && n>=0 && n<=30; });
     var lateSum=late.reduce(function(t,c){ return t+(c.typicalAmount||0); },0), soonSum=soon.reduce(function(t,c){ return t+(c.typicalAmount||0); },0);
     var life=HQ.isNum(sum.lifetimeRevenue)?sum.lifetimeRevenue:cust.reduce(function(t,c){ return t+c.totalPaid; },0);
     var nNew=paying.filter(function(c){ return c.status==='New'; }).length, paidCount=cust.filter(function(c){ return c.paymentsCount>0; }).length;
     var html='<div class="hero"><div class="label">Expected in the next 30 days</div><div class="value">'+(cust.length?$m(soonSum):'–')+' <small>'+num(soon.length)+' '+HQ.plural(soon.length,'payment')+'</small></div><div class="note">From live Stripe subscriptions (exact dates) and each client’s usual payment rhythm (expected). '+(late.length?'Plus '+$m(lateSum)+' overdue from '+num(late.length)+' '+HQ.plural(late.length,'client')+'.':'Nobody is overdue.')+'</div></div>'+
-      '<div class="kpis"><div class="kpi"><div class="label">'+(roster?'Clients in 1FIT':'Paying clients now')+'</div><div class="value">'+num(paying.length)+'</div><div class="note">'+(roster?num(onStripe.length)+' paying on Stripe'+(free.length?' · '+num(free.length)+' free (affiliate)':'')+(unpaid?' · '+num(unpaid)+' not paying':''):num(late.length)+' overdue · '+num(nNew)+' new')+'</div></div>'+
+      '<div class="kpis"><div class="kpi"><div class="label">'+(roster?'Clients in 1FIT':'Paying clients now')+'</div><div class="value">'+num(paying.length)+'</div><div class="note">'+(roster?num(onStripe.length)+' paying on Stripe'+(onNewie.length?' · '+num(onNewie.length)+' on Newie':'')+(free.length?' · '+num(free.length)+' free (affiliate)':'')+(unpaid?' · '+num(unpaid)+' not paying':''):num(late.length)+' overdue · '+num(nNew)+' new')+'</div></div>'+
       '<div class="kpi'+(late.length?' alert':'')+'"><div class="label">Overdue</div><div class="value">'+(late.length?$m(lateSum):'$0')+'</div><div class="note">'+num(late.length)+' '+HQ.plural(late.length,'client')+' past their usual date</div></div>'+
       '<div class="kpi"><div class="label">Lifetime revenue</div><div class="value">'+$m(Math.round(life))+'</div><div class="note">'+num(paidCount)+' people paid · avg '+$m(Math.round(paidCount?life/paidCount:0))+'</div></div>'+
       '<div class="kpi"><div class="label">Subscriptions (MRR)</div><div class="value">'+esc(HQ.money(sum.mrr, cur))+'</div><div class="note">'+num(sum.activeCount)+' active · '+num(sum.pastDueCount)+' past due in Stripe</div></div></div>';
@@ -6192,7 +6192,7 @@ button.ov-c{cursor:pointer;} button.ov-c:hover{border-color:var(--border-strong)
     sub(db.collection('hq_dm'), 'desk', 'hqDm', function(){ markDirty('pillars'); });
     doc('meta/dmDesk', 'meta', function(d){ state.dmDesk=d; });
     doc('meta/igApi', 'meta', function(d){ state.igApi=d; });
-    doc('meta/newie', 'meta', function(d){ state.newie=d; markDirty('pillars'); });
+    doc('meta/newie', 'meta', function(d){ state.newie=d; if(state.stripeCustomers) state.stripe.customers=HQ.newieClients(state.stripeCustomers, d); markDirty('pillars'); markDirty('stripe'); });
     db.doc('setter_targets/current').onSnapshot(function(x){ state.setterTargets=x.exists?x.data():null; markDirty('desk'); }, function(){});
     doc('meta/goal', 'meta', function(d){ state.goal=d; });
     doc('meta/scorecard', 'meta', function(d){ state.scorecardMeta=d; });
@@ -6210,7 +6210,7 @@ button.ov-c{cursor:pointer;} button.ov-c:hover{border-color:var(--border-strong)
       doc('stripe_summary/current', 'stripe', function(d){ state.stripe.summary=d; state.stripe.loaded=true; });
       sub(db.collection('stripe_subscriptions').limit(500), 'stripe', 'stripeSubs', function(){ state.stripe.subs=state.stripeSubs; });
       sub(db.collection('stripe_daily').orderBy('date','desc').limit(400), 'stripe', 'stripeDaily', function(){ state.stripe.daily=state.stripeDaily; });
-      sub(db.collection('stripe_customers').limit(1000), 'stripe', 'stripeCustomers', function(){ state.stripe.customers=state.stripeCustomers; });
+      sub(db.collection('stripe_customers').limit(1000), 'stripe', 'stripeCustomers', function(){ state.stripe.customers=HQ.newieClients(state.stripeCustomers, state.newie); });
     } else state.stripe.loaded=true;
     if(isAdmin){
       sub(db.collection('email_steps').limit(200), 'email', 'emailSteps');
@@ -6409,7 +6409,7 @@ button.ov-c{cursor:pointer;} button.ov-c:hover{border-color:var(--border-strong)
     var todo = [], A = HQ.adsSum(state.adsDaily, R.from, R.to);
     if(K && K.waiting.length) todo.push(['Reply to DMs', K.waiting.length, 'desk']);
     d.todo.forEach(function(t){ if(t.key!=='calls' && (!t.admin||isAdmin)) todo.push([t.label, t.count, t.go]); });
-    if(isAdmin && D.failedPayments.value) todo.push(['Overdue on Stripe (check Newie)', D.failedPayments.value, 'stripe']);
+    if(isAdmin && D.failedPayments.value) todo.push(['Overdue payments', D.failedPayments.value, 'stripe']);
     if(K) todo.push(['Your new DMs today', K.startedToday, 'desk']);
     if(isAdmin && K && K.unsorted.length) todo.push(['Chats to sort for your setter', K.unsorted.length, 'desk']);
     var r = function(l, n, go){ return go ? '<button type="button" class="ov-r" data-go="'+go+'">'+esc(l)+'<b>'+n+'</b></button>' : '<div class="ov-r">'+esc(l)+'<b>'+n+'</b></div>'; };
@@ -6650,7 +6650,7 @@ button.ov-c{cursor:pointer;} button.ov-c:hover{border-color:var(--border-strong)
       plRow('Check-ins on time', d.range.label, D.checkinsOnTime)+
       plRow('Check-in reply time', 'not tracked yet', D.checkinReplyTime)+
       plRow('Monthly recurring', 'each paying client’s usual payment, scaled to a month · worked out from Stripe history, so Newie payers keep their old Stripe amount', D.mrr, {fmt:'money', go:isAdmin?'stripe':null})+
-      plRow('Overdue on Stripe', 'clients in 1FIT past their usual Stripe date · anyone now paying through Newie shows here too', D.failedPayments, {lowerIsBetter:true, go:isAdmin?'stripe':null})+
+      plRow('Overdue payments', 'clients in 1FIT past their usual Stripe date · Newie payers left out', D.failedPayments, {lowerIsBetter:true, go:isAdmin?'stripe':null})+
       (D.unit ? plRow('LTV · theoretical', HQ.money(D.unit.upfront)+' upfront + '+HQ.money(D.unit.price)+' a week × '+num(D.unit.weeks,1)+' weeks (how long clients who left stayed)', {value:D.unit.ltv, prev:null}, {fmt:'money'}) : '')+
       (D.unit ? plRow('LTV · actual', 'what clients who left really paid in total, from Stripe', {value:D.unit.actual, prev:null}, {fmt:'money', go:isAdmin?'stripe':null}) : '')+
       (D.pastStay&&D.pastStay.bands ? plRow('Left in month 1', 'clients who left, by how long they stayed (Stripe)', {value:D.pastStay.bands.under1, prev:null}, {lowerIsBetter:true})+

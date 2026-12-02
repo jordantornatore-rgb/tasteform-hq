@@ -10,7 +10,7 @@
 (function (root) {
   'use strict';
   var HQ = {};
-  HQ.VERSION = '4.5.3';
+  HQ.VERSION = '4.5.4';
   HQ.TZ = 'Australia/Sydney';
 
   /* ---------- text + number formatting ---------- */
@@ -503,6 +503,16 @@
     return n;
   };
   // clients in 1FIT on free coaching (marked "Free (affiliate)" on the Revenue page)
+  /* clients Jordan says pay through Newie (meta/newie.payers = 1FIT member ids): Stripe would call them Overdue forever,
+     so they become "Pays on Newie" with no next Stripe date. Applied once where customers load, so every page agrees. */
+  HQ.newieClients = function (customers, newie) {
+    var ids = newie && Array.isArray(newie.payers) ? newie.payers : [];
+    if (!Array.isArray(customers) || !ids.length) return customers;
+    return customers.map(function (c) {
+      if (!c || c.status !== 'Overdue' || ids.indexOf(c.memberId) < 0) return c;
+      var o = {}; Object.keys(c).forEach(function (k) { o[k] = c[k]; }); o.status = 'Pays on Newie'; o.nextDue = null; o.nextDueSource = null; return o;
+    });
+  };
   HQ.freeClients = function (customers) {
     if (!Array.isArray(customers)) return null;
     return customers.filter(function (c) { return c && c.status === 'Free (affiliate)' && c.in1Fit !== false; }).length;
@@ -1685,7 +1695,7 @@
        reply     = our first message after theirs; its speed is the time they waited
      Due list: replied then went quiet = 24 h, 3 days, then every 28 days; never replied = 24 h, then every 28 days (Lachy: monthly, four touches). */
   HQ.DM_FLOORS = { volumeMonth: 100, reply: 25, booked: 30, show: 60, close: 50 };
-  HQ.SETTER_DEFAULTS = { followUps: 40, outreach: 20, replyMins: 60, booked: 2 };
+  HQ.SETTER_DEFAULTS = { followUps: 40, outreach: 40, replyMins: 60, booked: 2 };
   var DM_H = 3600000;
   function dmT(v) { var t = v ? Date.parse(v) : NaN; return isNaN(t) ? null : t; }
   HQ.dmThread = function (r) {

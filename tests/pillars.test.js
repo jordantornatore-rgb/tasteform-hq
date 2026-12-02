@@ -165,6 +165,10 @@ const FUNNEL_KEYS = ['story', 'bio', 'offplatform', 'paid_direct', 'paid_indirec
     const dv = await page.evaluate(() => ({ hidden: document.getElementById('viewDelivery').hidden, txt: document.getElementById('plDelivery').innerText }));
     check(`${label}: Delivery card opens Delivery`, () => assert.ok(!dv.hidden));
     check(`${label}: active clients from hq_delivery_counts`, () => assert.ok(/Paying clients[\s\S]{0,80}?\b13\b/.test(dv.txt), dv.txt.slice(0, 80)));
+    // a client who pays through Newie is not overdue, and only an overdue one changes
+    const nw = await page.evaluate(() => { const c = [{ memberId: 'a', status: 'Overdue', in1Fit: true, nextDue: '2026-11-01' }, { memberId: 'b', status: 'Overdue', in1Fit: true, nextDue: '2026-11-01' }, { memberId: 'c', status: 'Active', in1Fit: true, nextDue: '2026-12-09' }];
+      const o = window.HQ.newieClients(c, { payers: ['a', 'c'] }); return { st: o.map(x => x.status), due: o[0].nextDue, same: window.HQ.newieClients(c, null) === c, orig: c[0].status }; });
+    check(`${label}: Newie payer is not overdue`, () => assert.deepStrictEqual(nw, { st: ['Pays on Newie', 'Overdue', 'Active'], due: null, same: true, orig: 'Overdue' }));
     check(`${label}: zero console errors`, () => assert.deepStrictEqual(log.errors, []));
     check(`${label}: zero console warnings`, () => assert.deepStrictEqual(log.warnings, []));
     await context.close();
