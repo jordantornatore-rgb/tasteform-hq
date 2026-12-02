@@ -10,7 +10,7 @@
 (function (root) {
   'use strict';
   var HQ = {};
-  HQ.VERSION = '4.1.3';
+  HQ.VERSION = '4.2.0';
   HQ.TZ = 'Australia/Sydney';
 
   /* ---------- text + number formatting ---------- */
@@ -1503,12 +1503,13 @@
     var from = ym + '-01', d = new Date(Date.UTC(+ym.slice(0, 4), +ym.slice(5, 7), 0));
     return { from: from, to: ym + '-' + String(d.getUTCDate()).padStart(2, '0') };
   };
-  HQ.computeCac = function (state, now, ym) {
+  // range (optional) = { from, to }: any window instead of a calendar month; month-end costs only count for a whole month
+  HQ.computeCac = function (state, now, ym, range) {
     var today = HQ.sydDay(now == null ? Date.now() : now);
     ym = ym || today.slice(0, 7);
-    var B = HQ.monthBounds(ym), to = B.to < today ? B.to : today;
+    var B = range ? { from: range.from, to: range.to } : HQ.monthBounds(ym), to = B.to < today ? B.to : today;
     var meta = state.meta || {}, ghl = meta.ghlSync;
-    var costMonth = meta.costs && meta.costs.months && meta.costs.months[ym] || null;
+    var costMonth = !range && meta.costs && meta.costs.months && meta.costs.months[ym] || null;
     var G = HQ.ghlFunnelSum(ghl, B.from, to);
     // ad spend by funnel from campaign names; spend we can't place stays "ads, no funnel in the name"
     var ads = { paid_direct: 0, paid_indirect: 0, other: 0 }, haveAds = false;
@@ -1550,6 +1551,58 @@
     if (haveAds && ads.other) totalCost = (totalCost || 0) + Math.round(ads.other);
     return { month: ym, from: B.from, to: to, costsIn: !!costMonth, haveAds: haveAds, unassignedAds: Math.round(ads.other), shared: costMonth ? (+costMonth.shared || 0) : null,
       ghl: !!G, funnels: out, total: { cost: costMonth ? totalCost : null, clients: totalClients, cac: costMonth && totalClients ? Math.round(totalCost / totalClients) : null } };
+  };
+
+  /* ---------- Ads drill-down: campaign > ad set > ad, Meta spend joined to what each ad's leads did in GHL ----------
+     Spend / impressions / clicks / Meta's own lead count: ads_campaigns + ads_items (meta-ads-sync, hourly).
+     Leads / booked / showed / clients: meta/ghlAds (ghl-sync), one row per ad-form lead with the ad Meta tagged it with.
+     Each outcome counts on the day it happened, inside the window (same as the rest of HQ), so cost per client =
+     spend in the window / clients closed in the window. */
+  HQ.adsTree = function (state, from, to) {
+    var inR = function (k) { return k && k >= from && k <= to; };
+    var zero = function () { return { spend: 0, impressions: 0, linkClicks: 0, metaLeads: 0, results: 0, leads: 0, booked: 0, showed: 0, noShow: 0, clients: 0 }; };
+    var addDaily = function (t, daily) { Object.keys(daily || {}).forEach(function (k) { if (!inR(k)) return; var d = daily[k] || {}; t.spend += +d.spend || 0; t.impressions += +d.impressions || 0; t.linkClicks += +d.linkClicks || 0; t.metaLeads += +d.leads || 0; t.results += +d.results || 0; }); };
+    var camps = {}, sets = {}, ads = {};
+    (state.adsCampaigns || []).forEach(function (c) { var n = { id: c.id, level: 'campaign', name: c.name || c.id, status: c.status || null, funnel: HQ.adFunnelOf(c.name), t: zero(), kids: [] }; addDaily(n.t, c.daily); camps[c.id] = n; });
+    (state.adsItems || []).forEach(function (r) {
+      var id = String(r.id || ''), raw = id.replace(/^ad(set)?:/, '');
+      var n = { id: raw, level: r.level, name: r.name || raw, status: r.status || null, campaignId: r.campaignId, adsetId: r.adsetId, t: zero(), kids: [] }; addDaily(n.t, r.daily);
+      if (r.level === 'adset') sets[raw] = n; else if (r.level === 'ad') ads[raw] = n;
+    });
+    var campOf = function (id, name) { return camps[id] || (camps[id] = { id: id, level: 'campaign', name: name || 'Campaign ' + id, status: null, funnel: HQ.adFunnelOf(name), t: zero(), kids: [] }); };
+    var setOf = function (id, campId, name) { return sets[id] || (sets[id] = { id: id, level: 'adset', name: name || 'Ad set ' + id, status: null, campaignId: campId, t: zero(), kids: [] }); };
+    var noAd = zero();
+    // outcomes from GHL
+    var rows = (state.meta && state.meta.ghlAds && state.meta.ghlAds.rows) || [];
+    rows.forEach(function (r) {
+      var o = { leads: inR(r.lead) ? 1 : 0, booked: (r.booked || []).some(inR) ? 1 : 0, showed: (r.showed || []).some(inR) ? 1 : 0, noShow: (r.noShow || []).some(inR) ? 1 : 0, clients: inR(r.closed) ? 1 : 0 };
+      if (!(o.leads || o.booked || o.showed || o.noShow || o.clients)) return;
+      var targets = [];
+      var ad = r.a && ads[r.a];
+      if (ad) { targets.push(ad); var st = setOf(ad.adsetId, ad.campaignId); targets.push(st); targets.push(campOf(ad.campaignId)); }
+      else if (r.a && r.c) { ad = ads[r.a] = { id: r.a, level: 'ad', name: r.an || 'Ad ' + r.a, status: null, campaignId: r.c, adsetId: 'older:' + r.c, t: zero(), kids: [], older: true }; targets.push(ad); targets.push(setOf('older:' + r.c, r.c, r.sn || 'Ad set (older than 90 days)')); targets.push(campOf(r.c, r.cn)); }
+      else if (r.c) targets.push(campOf(r.c, r.cn));
+      else targets.push({ t: noAd });
+      targets.forEach(function (n) { ['leads', 'booked', 'showed', 'noShow', 'clients'].forEach(function (k) { n.t[k] += o[k]; }); });
+    });
+    // tree
+    Object.keys(ads).forEach(function (k) { var a = ads[k]; if (!a.adsetId) return; setOf(a.adsetId, a.campaignId).kids.push(a); });
+    Object.keys(sets).forEach(function (k) { var st = sets[k]; if (st.campaignId) campOf(st.campaignId).kids.push(st); });
+    var fin = function (n) {
+      var t = n.t; t.spend = Math.round(t.spend * 100) / 100;
+      var per = function (x) { return x ? Math.round(t.spend / x * 100) / 100 : null; };
+      n.cpl = per(t.leads || t.metaLeads); n.cpb = per(t.booked); n.cps = per(t.showed); n.cac = per(t.clients);
+      n.ctr = t.impressions ? Math.round(t.linkClicks / t.impressions * 10000) / 100 : null;
+      n.kids = n.kids.filter(function (k) { return k.t.spend > 0 || k.t.leads || k.t.booked || k.t.clients; });
+      n.kids.forEach(fin); n.kids.sort(function (a, b) { return b.t.spend - a.t.spend || b.t.leads - a.t.leads; });
+      return n;
+    };
+    var list = Object.keys(camps).map(function (k) { return camps[k]; }).filter(function (c) { return c.t.spend > 0 || c.t.leads || c.t.booked || c.t.clients; }).map(fin)
+      .sort(function (a, b) { return b.t.spend - a.t.spend; });
+    var tot = zero(); list.forEach(function (c) { Object.keys(tot).forEach(function (k) { tot[k] += c.t[k]; }); });
+    Object.keys(tot).forEach(function (k) { if (k !== 'spend') tot[k] += noAd[k]; });
+    var total = fin({ t: tot, kids: [] });
+    return { from: from, to: to, campaigns: list, total: total, noAd: noAd, haveOutcomes: !!rows.length, haveItems: !!(state.adsItems || []).length };
   };
 
   /* ---------- Lead list: who reached out and hasn't had a proper chance yet ----------

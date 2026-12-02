@@ -551,6 +551,20 @@ button.f-row:focus-visible{outline:2px solid var(--accent);border-radius:4px;}
 .tip{position:absolute;z-index:5;pointer-events:none;background:var(--text);color:var(--bg);font-size:var(--t-s);padding:8px 10px;border-radius:8px;white-space:nowrap;line-height:1.5;box-shadow:0 4px 14px rgba(0,0,0,.18);}
 .tip b{font-weight:600;}
 .tip .sw{margin-right:4px;vertical-align:middle;}
+.ads-when{display:flex;flex-direction:column;gap:6px;align-items:flex-end;}
+.ads-custom{display:flex;gap:8px;flex-wrap:wrap;font-size:var(--t-s);color:var(--muted);}
+.ads-custom input{background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:4px 6px;font:inherit;}
+.ads-tree td.nm{max-width:340px;}
+.ads-tree tr.lv1 td.nm{padding-left:26px;} .ads-tree tr.lv2 td.nm{padding-left:48px;}
+.ads-tree tr.lv0 td{font-weight:600;} .ads-tree tr.lv2 td{color:var(--muted);}
+.ads-tree button.tg{background:none;border:0;color:var(--text);cursor:pointer;font:inherit;text-align:left;padding:0;display:inline-flex;gap:6px;align-items:baseline;}
+.ads-tree button.tg::before{content:'▸';display:inline-block;width:10px;transition:transform .15s;}
+.ads-tree button.tg[aria-expanded="true"]::before{transform:rotate(90deg);}
+.ads-tree .st{font-size:11px;color:var(--muted);margin-left:6px;font-weight:400;}
+.ads-tree .st.on{color:var(--good, #3fb950);}
+.ads-tree tr.tot td{border-top:2px solid var(--border);font-weight:700;}
+.ads-tree td.bad{color:var(--bad, #f85149);} .ads-tree td.good{color:var(--good, #3fb950);}
+@media (max-width:700px){ .ads-when{align-items:stretch;} .ads-tree td.nm{max-width:180px;} }
 .ads-chart{display:grid;grid-template-columns:40px minmax(0,1fr);gap:6px;}
 .ads-chart > *{min-width:0;}
 .ads-chart .yaxis,.ads-chart .plot{height:170px;}
@@ -2245,7 +2259,7 @@ button.ov-c{cursor:pointer;} button.ov-c:hover{border-color:var(--border-strong)
   <section id="viewAds" role="tabpanel" aria-labelledby="tabAds" hidden style="display:flex;flex-direction:column;gap:var(--s4);">
     <div class="top">
       <div><h1>Meta Ads</h1><div class="sub" id="adsMetaLine">Loading…</div></div>
-      <div class="range" role="group" aria-label="Ads date range" id="adsRange"><button type="button" data-adsrange="7" aria-pressed="true">7 days</button><button type="button" data-adsrange="14">14 days</button><button type="button" data-adsrange="30">30 days</button></div>
+      <div class="ads-when"><div class="range" role="group" aria-label="Ads date range" id="adsRange"><button type="button" data-adsrange="7" aria-pressed="true">7 days</button><button type="button" data-adsrange="14">14 days</button><button type="button" data-adsrange="30">30 days</button><button type="button" data-adsrange="90">90 days</button><button type="button" data-adsrange="month">This month</button><button type="button" data-adsrange="lastmonth">Last month</button><button type="button" data-adsrange="custom">Pick dates</button></div><div class="ads-custom" id="adsCustom" hidden><label>From <input type="date" id="adsFrom"></label><label>To <input type="date" id="adsTo"></label></div></div>
     </div>
     <div class="panel" id="adsEmpty" hidden>
       <h2>Paused: no ads data</h2>
@@ -2272,9 +2286,16 @@ button.ov-c{cursor:pointer;} button.ov-c:hover{border-color:var(--border-strong)
         <details class="tv"><summary>Show as table</summary><div class="table-wrap"><table class="scores"><thead><tr><th>Day</th><th class="num">Spend</th><th class="num">Results</th><th class="num">Cost / result</th><th class="num">Link CTR</th><th class="num">CPM</th></tr></thead><tbody id="adsTable"></tbody></table></div></details>
       </div>
       <div class="panel">
-        <h2>Campaigns</h2>
-        <p class="rule">Every campaign that spent in the selected window, best cost per result first.</p>
-        <div class="table-wrap"><table class="scores"><thead><tr><th>Campaign</th><th>Status</th><th class="num">Spend</th><th class="num">Results</th><th class="num">Cost / result</th><th class="num">Link CTR</th><th class="num">Frequency</th></tr></thead><tbody id="adsCampBody"></tbody></table></div>
+        <h2>Cost per client, by funnel</h2>
+        <p class="rule">Every funnel in the window. Paid funnels use Meta spend (split by campaign name); organic funnels have no ad spend, so their cost is your time.</p>
+        <div class="table-wrap"><table class="scores ads-tree"><thead><tr><th>Funnel</th><th class="num">Ad spend</th><th class="num">Leads</th><th class="num">Cost / lead</th><th class="num">Booked</th><th class="num">Cost / call</th><th class="num">Showed</th><th class="num">Clients</th><th class="num">Cost / client</th></tr></thead><tbody id="adsFunnelBody"></tbody></table></div>
+        <div class="f-note" id="adsFunnelNote"></div>
+      </div>
+      <div class="panel">
+        <h2>Campaigns → ad sets → ads</h2>
+        <p class="rule">Tap a campaign to open its ad sets, and an ad set to open its ads. Leads, calls and clients come from GHL, matched to the ad each lead came from; cost = Meta spend in the window ÷ that number.</p>
+        <div class="seg-filter" role="group" aria-label="Open all" style="margin-bottom:8px"><button type="button" id="adsOpenAll">Open all</button><button type="button" id="adsCloseAll">Close all</button></div>
+        <div class="table-wrap"><table class="scores ads-tree"><thead><tr><th>Name</th><th class="num">Spend</th><th class="num">Leads</th><th class="num">Cost / lead</th><th class="num">Booked</th><th class="num">Cost / call</th><th class="num">Showed</th><th class="num">Clients</th><th class="num">Cost / client</th><th class="num">CTR</th></tr></thead><tbody id="adsCampBody"></tbody></table></div>
         <div class="f-note" id="adsCampNote"></div>
       </div>
     </div>
@@ -2527,7 +2548,7 @@ button.ov-c{cursor:pointer;} button.ov-c:hover{border-color:var(--border-strong)
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="hq-core.js?v=4.1.3"></script>
+<script src="hq-core.js?v=4.2.0"></script>
 <script>
 /* ---------- auth (Supabase) ---------- */
 (function(){
@@ -2665,7 +2686,7 @@ button.ov-c{cursor:pointer;} button.ov-c:hover{border-color:var(--border-strong)
     loaded:{}
   };
   function metaBundle(){
-    return { dmDesk:state.dmDesk||null, igApi:state.igApi||null, newie:state.newie||null, dmScan:state.dmMeta, scan:state.scanMeta, igScan:state.igMeta, typeformSync:state.tfMeta, adsSync:state.adsMeta, contentPlan:state.contentPlan, goal:state.goal, deliveryManual:state.deliveryManual||null, ghlSync:HQ.applyGhlManual?HQ.applyGhlManual(state.ghlMeta, state.ghlManual):state.ghlMeta, youtubeSync:state.youtubeMeta||null, scorecard:state.scorecardMeta, costs:state.costsMeta||null, routineCalls:state.routineCalls, morningReport:state.morningReport, stripeSync:state.stripe.meta };
+    return { dmDesk:state.dmDesk||null, igApi:state.igApi||null, newie:state.newie||null, ghlAds:state.ghlAds||null, dmScan:state.dmMeta, scan:state.scanMeta, igScan:state.igMeta, typeformSync:state.tfMeta, adsSync:state.adsMeta, contentPlan:state.contentPlan, goal:state.goal, deliveryManual:state.deliveryManual||null, ghlSync:HQ.applyGhlManual?HQ.applyGhlManual(state.ghlMeta, state.ghlManual):state.ghlMeta, youtubeSync:state.youtubeMeta||null, scorecard:state.scorecardMeta, costs:state.costsMeta||null, routineCalls:state.routineCalls, morningReport:state.morningReport, stripeSync:state.stripe.meta };
   }
   function coreState(){ return { dms:state.dms, daily:state.daily, contacts:state.contacts, tfResponses:state.tfResponses, tfDaily:state.tfDaily, igPosts:state.igPosts, igStories:state.igStories, meta:metaBundle(), stripe:state.stripe.summary?{summary:state.stripe.summary, customers:isAdmin?(state.stripe.customers||null):null}:null, dmLoaded:state.dmLoaded }; }
 
@@ -2675,7 +2696,7 @@ button.ov-c{cursor:pointer;} button.ov-c:hover{border-color:var(--border-strong)
     today:['dms','daily','contacts','tfResponses','tfDaily','igPosts','igStories','meta','stripe'],
     funnel:['tfResponses','tfDaily','igPosts','igStories','meta','dms','daily','ads'],
     leads:['contacts','meta','dms'], dms:['dms','daily','reviews','contacts','meta'], follow:['dms','meta'], magnets:['dms','meta'],
-    apps:['tfResponses','tfDaily','meta','dms','pillars'], ads:['ads','meta'], content:['content'], analytics:['igPosts','igAccount','meta'], email:['email'], stripe:['stripe','meta'], subs:[], challenge:[], routine:[], links:[]
+    apps:['tfResponses','tfDaily','meta','dms','pillars'], ads:['ads','meta','pillars'], content:['content'], analytics:['igPosts','igAccount','meta'], email:['email'], stripe:['stripe','meta'], subs:[], challenge:[], routine:[], links:[]
   };
   var dirty = {global:true}, raf = null, currentView = 'home';
   window.__hqRenders = 0; // counted by the perf test
@@ -3592,38 +3613,88 @@ button.ov-c{cursor:pointer;} button.ov-c:hover{border-color:var(--border-strong)
   });
 
   /* ---------- ADS ---------- */
-  var adsRange = (function(){ var v=parseInt(read('hqAdsRange'),10); return (v===7||v===14||v===30)?v:7; })();
+  var adsSel = (function(){ var v=read('hqAdsRange')||'7'; return /^(7|14|30|90|month|lastmonth|custom)$/.test(v)?v:'7'; })();
+  var adsCustom = (function(){ try{ var v=JSON.parse(read('hqAdsCustom')||'null'); return v&&v.from&&v.to?v:null; }catch(e){ return null; } })();
+  var adsOpen = {};
+  // the window the Ads page shows: keys (each day), prev (same length just before), label
+  function adsWindow(){
+    var t=HQ.sydDay(Date.now()), y=HQ.addDays(t,-1), from, to, label;
+    if(adsSel==='month'){ from=t.slice(0,7)+'-01'; to=t; label='this month'; }
+    else if(adsSel==='lastmonth'){ var lm=HQ.addDays(t.slice(0,7)+'-01',-1).slice(0,7), b=HQ.monthBounds(lm); from=b.from; to=b.to; label=HQ.fmtDay(from,'short')+' – '+HQ.fmtDay(to,'short'); }
+    else if(adsSel==='custom' && adsCustom){ from=adsCustom.from<=adsCustom.to?adsCustom.from:adsCustom.to; to=adsCustom.from<=adsCustom.to?adsCustom.to:adsCustom.from; if(to>t) to=t; label=HQ.fmtDay(from,'short')+' – '+HQ.fmtDay(to,'short'); }
+    else { var n=parseInt(adsSel,10)||7; to=y; from=HQ.addDays(y,-(n-1)); label='last '+n+' days'; }
+    var keys=[]; for(var d=from; d<=to && keys.length<800; d=HQ.addDays(d,1)) keys.push(d);
+    var prev=keys.map(function(k){ return HQ.addDays(k,-keys.length); });
+    return { from:from, to:to, keys:keys, prev:prev, label:label, n:keys.length };
+  }
+  var adsRange = 7; // length of the current window in days (kept for older helpers)
   function money(v, dp){ return HQ.money(v, (state.adsMeta&&state.adsMeta.currency)||'AUD', dp); }
   function adsDayList(len, startBack){ var t=HQ.sydDay(Date.now()), out=[]; for(var i=startBack+len-1;i>=startBack;i--) out.push(HQ.addDays(t,-i)); return out; }
   function sumAds(recFor, keys){ var t={spend:0,results:0,impressions:0,linkClicks:0,days:0}; keys.forEach(function(k){ var r=recFor(k); if(!r) return; t.days++; t.spend+=+r.spend||0; t.results+=+r.results||0; t.impressions+=+r.impressions||0; t.linkClicks+=+r.linkClicks||0; }); t.cpr=t.results?t.spend/t.results:null; t.ctr=t.impressions?(t.linkClicks/t.impressions)*100:null; return t; }
-  function deltaHtml(cur, prev, goodWhenUp, neutral){ if(cur==null||prev==null||!isFinite(prev)||prev===0) return ''; var d=Math.round(((cur-prev)/prev)*100), cls=neutral||d===0?'flat':((d>0)===goodWhenUp?'up':'down'); return ' · <span class="delta '+cls+'">'+(d>0?'▲ ':(d<0?'▼ ':''))+Math.abs(d)+'%</span> vs prior '+adsRange+'d'; }
+  function deltaHtml(cur, prev, goodWhenUp, neutral){ if(cur==null||prev==null||!isFinite(prev)||prev===0) return ''; var d=Math.round(((cur-prev)/prev)*100), cls=neutral||d===0?'flat':((d>0)===goodWhenUp?'up':'down'); return ' · <span class="delta '+cls+'">'+(d>0?'▲ ':(d<0?'▼ ':''))+Math.abs(d)+'%</span> vs the '+adsRange+' days before'; }
   RENDER.ads = function(){
-    document.querySelectorAll('#adsRange button').forEach(function(x){ x.setAttribute('aria-pressed', parseInt(x.getAttribute('data-adsrange'),10)===adsRange?'true':'false'); });
+    var W=adsWindow(); adsRange=W.n;
+    document.querySelectorAll('#adsRange button').forEach(function(x){ x.setAttribute('aria-pressed', x.getAttribute('data-adsrange')===adsSel?'true':'false'); });
+    var cu=$('adsCustom'); if(cu){ cu.hidden = adsSel!=='custom'; if(adsSel==='custom'){ if(!$('adsFrom').value) $('adsFrom').value=W.from; if(!$('adsTo').value) $('adsTo').value=W.to; } }
     var am=state.adsMeta, hasData=(state.adsDaily||[]).length>0, metaEl=$('adsMetaLine');
     $('adsEmpty').hidden = !!(am||hasData); $('adsBody').hidden = !(am||hasData); $('adsRange').hidden = !(am||hasData);
     if(!am && !hasData){ metaEl.textContent = state.adsLoaded ? 'Paused: not connected, no data.' : 'Loading…'; return; }
     var resultLabel=(am&&am.resultLabel)||'results';
     metaEl.textContent=(am&&am.lastSyncAt ? 'Synced '+(relTime(am.lastSyncAt)||'recently') : 'Not synced yet')+(am&&am.accountName?' · '+am.accountName:'')+' · a "result" = '+resultLabel+' · complete days only (to yesterday)';
     var byDay={}; (state.adsDaily||[]).forEach(function(d){ byDay[d.date||d.id]=d; });
-    var cur=sumAds(function(k){return byDay[k];}, adsDayList(adsRange,1)), prev=sumAds(function(k){return byDay[k];}, adsDayList(adsRange,1+adsRange)), havePrev=prev.days>0;
-    setText('adsSpend', cur.days?money(cur.spend):'–'); setHtml('adsSpendNote', cur.days ? 'last '+adsRange+' days'+(havePrev?deltaHtml(cur.spend,prev.spend,true,true):'') : 'no data');
+    var cur=sumAds(function(k){return byDay[k];}, W.keys), prev=sumAds(function(k){return byDay[k];}, W.prev), havePrev=prev.days>0;
+    setText('adsSpend', cur.days?money(cur.spend):'–'); setHtml('adsSpendNote', cur.days ? esc(W.label)+(havePrev?deltaHtml(cur.spend,prev.spend,true,true):'') : 'no data');
     setText('adsResults', cur.days?num(cur.results):'–'); setHtml('adsResultsNote', cur.days ? esc(resultLabel)+(havePrev?deltaHtml(cur.results,prev.results,true):'') : 'no data');
     setText('adsCpr', cur.cpr==null?'–':money(cur.cpr,2)); setHtml('adsCprNote', cur.cpr==null ? (cur.days?'no results yet':'no data') : 'per '+esc(resultLabel.replace(/s$/,''))+(havePrev&&prev.cpr!=null?deltaHtml(cur.cpr,prev.cpr,false):''));
     setText('adsCtr', cur.ctr==null?'–':cur.ctr.toFixed(2)+'%'); setHtml('adsCtrNote', cur.ctr==null ? 'no data' : num(cur.linkClicks)+' link clicks'+(havePrev&&prev.ctr!=null?deltaHtml(cur.ctr,prev.ctr,true):''));
-    var keys=adsDayList(adsRange,1), days=keys.map(function(k){ return {k:k, r:byDay[k]}; }), maxV=Math.max(1, Math.max.apply(null, days.map(function(d){ return d.r?(+d.r.spend||0):0; }))), nice=maxV<=50?50:(maxV<=100?100:(maxV<=200?200:(maxV<=500?500:Math.ceil(maxV/250)*250)));
+    var keys=W.keys, days=keys.map(function(k){ return {k:k, r:byDay[k]}; }), maxV=Math.max(1, Math.max.apply(null, days.map(function(d){ return d.r?(+d.r.spend||0):0; }))), nice=maxV<=50?50:(maxV<=100?100:(maxV<=200?200:(maxV<=500?500:Math.ceil(maxV/250)*250)));
     setHtml('adsY', [0,nice/2,nice].map(function(t){ return '<span style="bottom:'+(t/nice*100)+'%">'+money(t)+'</span>'; }).join(''));
     var plot=$('adsPlot');
     plot.innerHTML=[nice/2,nice].map(function(t){ return '<div class="gridline" style="bottom:'+(t/nice*100)+'%"></div>'; }).join('')+'<div class="cols">'+days.map(function(d,i){ var s=d.r?(+d.r.spend||0):0, h=s/nice*100; return '<div class="col'+(d.r?'':' nodata')+'" tabindex="0" data-i="'+i+'" aria-label="'+esc(HQ.fmtDay(d.k,'wd'))+': '+(d.r?money(s,2)+' spend, '+num(d.r.results)+' results':'no data')+'">'+(s?'<div class="seg top" style="height:'+h+'%;background:var(--series-2)"></div>':'')+'</div>'; }).join('')+'</div>';
-    var step = adsRange>14?5:(adsRange>7?2:1);
+    var step = adsRange>60?14:(adsRange>14?5:(adsRange>7?2:1));
     setHtml('adsX', days.map(function(d,i){ var show=(i%step===(days.length-1)%step); return '<span>'+(show?HQ.fmtDay(d.k,'dm'):'')+'</span>'; }).join(''));
     attachTip('adsChart', plot, function(i){ var d=days[i], r=d.r; return '<b>'+esc(HQ.fmtDay(d.k,'wd'))+'</b><br>'+(r ? money(+r.spend||0,2)+' spend<br>'+num(r.results)+' '+esc(resultLabel)+(r.results?' · '+money((+r.spend||0)/r.results,2)+' each':'') : 'no data'); });
     setHtml('adsTable', days.slice().reverse().map(function(d){ var r=d.r; if(!r) return '<tr><td>'+esc(HQ.fmtDay(d.k,'wd'))+'</td><td class="num">–</td><td class="num">–</td><td class="num">–</td><td class="num">–</td><td class="num">–</td></tr>'; var sp=+r.spend||0, im=+r.impressions||0, lc=+r.linkClicks||0; return '<tr><td>'+esc(HQ.fmtDay(d.k,'wd'))+'</td><td class="num">'+money(sp,2)+'</td><td class="num">'+num(r.results)+'</td><td class="num">'+(r.results?money(sp/r.results,2):'–')+'</td><td class="num">'+(im?(lc/im*100).toFixed(2)+'%':'–')+'</td><td class="num">'+(im?money(sp/im*1000,2):'–')+'</td></tr>'; }).join(''));
-    var camps=(state.adsCampaigns||[]).map(function(c){ var t=sumAds(function(k){ return c.daily&&c.daily[k]; }, keys); return {c:c, t:t, fq:c.frequency&&c.frequency[String(adsRange)]}; }).filter(function(x){ return x.t.spend>0; }).sort(function(a,b){ var ac=a.t.cpr, bc=b.t.cpr; if(ac!=null&&bc!=null) return ac-bc; if(ac!=null) return -1; if(bc!=null) return 1; return b.t.spend-a.t.spend; });
-    setHtml('adsCampBody', camps.length ? camps.map(function(x){ var c=x.c, t=x.t, on=String(c.status||'').toUpperCase()==='ACTIVE'; return '<tr><td class="op-name">'+esc(c.name||c.id)+(c.objective?'<div class="op-sample">'+esc(c.objective)+'</div>':'')+'</td><td><span class="camp-status '+(on?'on':'off')+'">'+esc(on?'Active':(c.status?String(c.status).charAt(0)+String(c.status).slice(1).toLowerCase():'–'))+'</span></td><td class="num">'+money(t.spend,2)+'</td><td class="num">'+num(t.results)+'</td><td class="num">'+(t.cpr==null?'–':money(t.cpr,2))+'</td><td class="num">'+(t.ctr==null?'–':t.ctr.toFixed(2)+'%')+'</td><td class="num">'+(x.fq==null?'–':Number(x.fq).toFixed(2))+'</td></tr>'; }).join('') : '<tr><td colspan="7"><div class="empty-state">No campaign spent in the last '+adsRange+' days.</div></td></tr>');
-    var hiFreq=camps.filter(function(x){ return x.fq!=null && x.fq>=3; });
-    setText('adsCampNote', hiFreq.length ? hiFreq.length+' campaign'+(hiFreq.length===1?' is':'s are')+' at a frequency of 3 or more. The same people are seeing the ads a lot, so watch for creative fatigue.' : '');
+    adsRenderTree(W);
   };
-  $('adsRange').addEventListener('click', function(ev){ var b=ev.target.closest('button[data-adsrange]'); if(!b) return; adsRange=parseInt(b.getAttribute('data-adsrange'),10); store('hqAdsRange', String(adsRange)); renderNow('ads'); });
+  $('adsRange').addEventListener('click', function(ev){ var b=ev.target.closest('button[data-adsrange]'); if(!b) return; adsSel=b.getAttribute('data-adsrange'); store('hqAdsRange', adsSel); if(adsSel==='custom' && !adsCustom){ var w=adsWindow(); adsCustom={from:HQ.addDays(w.to,-29), to:w.to}; $('adsFrom').value=adsCustom.from; $('adsTo').value=adsCustom.to; } renderNow('ads'); });
+  ['adsFrom','adsTo'].forEach(function(id){ $(id).addEventListener('change', function(){ var f=$('adsFrom').value, t=$('adsTo').value; if(!f||!t) return; adsCustom={from:f,to:t}; store('hqAdsCustom', JSON.stringify(adsCustom)); adsSel='custom'; store('hqAdsRange','custom'); renderNow('ads'); }); });
+  function adsMoneyCell(v, target){ if(v==null) return '<td class="num">–</td>'; var cls=target!=null ? (v<=target?' good':' bad') : ''; return '<td class="num'+cls+'">'+money(v, v<100?2:0)+'</td>'; }
+  function adsRenderTree(W){
+    var st=Object.assign({}, plState(), { adsCampaigns:state.adsCampaigns||[], adsItems:state.adsItems||[] });
+    var T=HQ.adsTree(st, W.from, W.to), tgt=HQ.CAC_PLAN.target;
+    var cells=function(n){ var t=n.t; return '<td class="num">'+money(t.spend)+'</td><td class="num">'+num(t.leads||t.metaLeads)+(t.leads?'':(t.metaLeads?'<span class="st" title="Meta\'s own count; none matched in GHL yet">meta</span>':''))+'</td>'+adsMoneyCell(n.cpl)+'<td class="num">'+num(t.booked)+'</td>'+adsMoneyCell(n.cpb)+'<td class="num">'+num(t.showed)+'</td><td class="num">'+num(t.clients)+'</td>'+adsMoneyCell(n.cac, tgt); };
+    var stat=function(s){ if(!s) return ''; var on=String(s).toUpperCase()==='ACTIVE'; return '<span class="st'+(on?' on':'')+'">'+(on?'live':String(s).toLowerCase().replace(/_/g,' '))+'</span>'; };
+    var rows=[];
+    T.campaigns.forEach(function(c){
+      var ck='c:'+c.id, co=!!adsOpen[ck];
+      rows.push('<tr class="lv0"><td class="nm">'+(c.kids.length?'<button type="button" class="tg" data-adsopen="'+esc(ck)+'" aria-expanded="'+co+'">'+esc(c.name)+'</button>':esc(c.name))+stat(c.status)+(c.funnel?'<div class="op-sample">'+esc(HQ.FUNNEL_LABEL[c.funnel]||c.funnel)+'</div>':'')+'</td>'+cells(c)+'<td class="num">'+(c.ctr==null?'–':c.ctr.toFixed(2)+'%')+'</td></tr>');
+      if(!co) return;
+      c.kids.forEach(function(a){
+        var sk='s:'+a.id, so=!!adsOpen[sk];
+        rows.push('<tr class="lv1"><td class="nm">'+(a.kids.length?'<button type="button" class="tg" data-adsopen="'+esc(sk)+'" aria-expanded="'+so+'">'+esc(a.name)+'</button>':esc(a.name))+stat(a.status)+'</td>'+cells(a)+'<td class="num">'+(a.ctr==null?'–':a.ctr.toFixed(2)+'%')+'</td></tr>');
+        if(!so) return;
+        a.kids.forEach(function(ad){ rows.push('<tr class="lv2"><td class="nm">'+esc(ad.name)+stat(ad.status)+'</td>'+cells(ad)+'<td class="num">'+(ad.ctr==null?'–':ad.ctr.toFixed(2)+'%')+'</td></tr>'); });
+      });
+    });
+    if(T.campaigns.length) rows.push('<tr class="tot"><td class="nm">All ads</td>'+cells(T.total)+'<td class="num">'+(T.total.ctr==null?'–':T.total.ctr.toFixed(2)+'%')+'</td></tr>');
+    setHtml('adsCampBody', rows.length ? rows.join('') : '<tr><td colspan="10" class="muted">No ad spend or ad leads in this window.</td></tr>');
+    var notes=[];
+    if(T.noAd.leads||T.noAd.clients) notes.push(T.noAd.leads+' ad lead'+(T.noAd.leads===1?'':'s')+(T.noAd.clients?' and '+T.noAd.clients+' client'+(T.noAd.clients===1?'':'s'):'')+' in this window came in without an ad tag, so they only count in "All ads".');
+    if(!T.haveItems) notes.push('Ad set and ad numbers fill in after the next Meta sync (hourly).');
+    notes.push('Cost per client turns green at or under the plan\'s $'+tgt+'.');
+    setText('adsCampNote', notes.join(' '));
+    // funnels
+    var C=HQ.computeCac(st, Date.now(), null, { from:W.from, to:W.to }), order=['paid_direct','paid_indirect','story','bio','offplatform','dm_outreach','unknown'];
+    var fr=order.map(function(k){ var f=C.funnels[k]; if(!f) return ''; var organic=!f.paid;
+      return '<tr><td class="nm">'+esc(f.label)+'</td><td class="num">'+(organic?'<span class="st">organic</span>':money(f.adSpend))+'</td><td class="num">'+num(f.leads)+'</td>'+(organic?'<td class="num">–</td>':adsMoneyCell(f.perLead))+'<td class="num">'+num(f.booked)+'</td>'+(organic?'<td class="num">–</td>':adsMoneyCell(f.perBooked))+'<td class="num">'+num(f.showed)+'</td><td class="num">'+num(f.clients)+'</td>'+(organic?'<td class="num">–</td>':adsMoneyCell(f.cac, tgt))+'</tr>'; }).join('');
+    setHtml('adsFunnelBody', fr);
+    setText('adsFunnelNote', (C.unassignedAds?'$'+C.unassignedAds+' of spend is on campaigns whose name doesn\'t say direct or indirect, so it isn\'t in either row. ':'')+(C.ghl?'':'Calls and clients need GHL. '));
+  }
+  document.addEventListener('click', function(ev){
+    var b=ev.target.closest && ev.target.closest('#viewAds [data-adsopen]'); if(b){ var k=b.getAttribute('data-adsopen'); adsOpen[k]=!adsOpen[k]; renderNow('ads'); return; }
+    if(ev.target.id==='adsOpenAll' || ev.target.id==='adsCloseAll'){ var open=ev.target.id==='adsOpenAll'; adsOpen={}; if(open){ var W=adsWindow(), T=HQ.adsTree(Object.assign({}, plState(), { adsCampaigns:state.adsCampaigns||[], adsItems:state.adsItems||[] }), W.from, W.to); T.campaigns.forEach(function(c){ adsOpen['c:'+c.id]=true; c.kids.forEach(function(a){ adsOpen['s:'+a.id]=true; }); }); } renderNow('ads'); }
+  });
 
   /* ---------- EMAIL (GHL sequences; admin only). Tables: email_steps (the emails), email_events
      (one row per contact + email + event, written by the ghl-email-event function from GHL webhooks).
@@ -6089,6 +6160,8 @@ button.ov-c{cursor:pointer;} button.ov-c:hover{border-color:var(--border-strong)
     sub(db.collection('tf_daily').orderBy('date','desc').limit(1000), 'tfDaily', 'tfDaily');
     sub(db.collection('ads_daily').orderBy('date','desc').limit(90), 'ads', 'adsDaily');
     sub(db.collection('ads_campaigns').limit(200), 'ads', 'adsCampaigns');
+    sub(db.collection('ads_items').limit(2000), 'ads', 'adsItems');
+    doc('meta/ghlAds', 'ads', function(d){ state.ghlAds=d; });
     sub(db.collection('ig_posts').orderBy('views','desc').limit(300), 'igPosts', 'igPosts');
     sub(db.collection('ig_stories').orderBy('views','desc').limit(300), 'igStories', 'igStories');
     sub(db.collection('ig_account_daily').orderBy('date','desc').limit(400), 'igAccount', 'igAccount');

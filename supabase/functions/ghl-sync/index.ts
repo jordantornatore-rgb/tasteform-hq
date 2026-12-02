@@ -12,6 +12,9 @@
 //   byFunnel = the same call / close counts split by the funnel the person first applied through
 //              (apply page + Typeform tags, matched on email or phone here, so no contact details leave this function)
 //   paidLeads = new opportunities in the ad pipelines (instant-form leads)
+// Writes meta/ghlAds: one row per ad-form lead (no contact details): the campaign / ad Meta tagged it with, the day it
+// came in, and the days of its sales-call bookings, held calls, shows and close. HQ joins it to Meta spend for
+// cost per lead / booked call / client by campaign, ad set and ad.
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
@@ -161,12 +164,24 @@ async function run() {
     if (!l.length || !r.meta?.startAfterId) break;
     after = { startAfter: String(r.meta.startAfter), startAfterId: String(r.meta.startAfterId) };
   }
+  // ad-form leads: earliest ad-pipeline opportunity per contact, with the ad Meta tagged it with
+  // deno-lint-ignore no-explicit-any
+  const adLead = new Map<string, any>(), closedAt = new Map<string, number>();
+  for (const o of opps) {
+    if (!o.contactId || !/ad form|paid lead/i.test(pipeName[o.pipelineId] || "")) continue;
+    const created = ms(o.createdAt); if (created == null) continue;
+    const prev = adLead.get(o.contactId); if (prev && prev.t <= created) continue;
+    // deno-lint-ignore no-explicit-any
+    const at: any[] = Object.values(o.attributions || {}); const a = at.find((x) => x && x.utmAdId) || at.find((x) => x && x.utmCampaignId) || {};
+    adLead.set(o.contactId, { t: created, c: a.utmCampaignId || null, a: a.utmAdId || null, cn: a.utmCampaign || null, sn: a.utmMedium || null, an: a.utmContent || null });
+  }
   for (const o of opps) if (o.contactId) { const p = pipeName[o.pipelineId] || ""; if (!contactPipe.has(o.contactId) || /ad form|paid lead/i.test(p)) contactPipe.set(o.contactId, p); }
   for (const o of opps) {
     const pname = pipeName[o.pipelineId] || "", sname = stageName[o.pipelineStageId] || "";
     const created = ms(o.createdAt), moved = ms(o.lastStageChangeAt) ?? ms(o.lastStatusChangeAt);
     if (!/cookbook/i.test(pname) && (CLOSED(sname) || o.status === "won") && moved != null) {
       const day = d(sydDay(moved)); day.closed++;
+      if (o.contactId && (!closedAt.has(o.contactId) || moved < closedAt.get(o.contactId)!)) closedAt.set(o.contactId, moved);
       fd(sydDay(moved), funnelForContact(o.contact || (await contactOf(o.contactId)), o.contactId)).closed++;
       if (created != null && moved >= created) { day.closeDaysSum += (moved - created) / 86400000; day.closeDaysN++; }
     }
@@ -183,6 +198,22 @@ async function run() {
     const x = fd(sydDay(e.start), f); x.held++;
     if (e.st === "showed") x.showed++; else if (e.st === "noshow") x.noShow++;
   }
+  // deno-lint-ignore no-explicit-any
+  const adRows: any[] = [];
+  for (const [cid, L] of adLead) {
+    // deno-lint-ignore no-explicit-any
+    const r: any = { c: L.c, a: L.a, cn: L.cn, sn: L.sn, an: L.an, lead: sydDay(L.t), booked: [], held: [], showed: [], noShow: [] };
+    for (const e of pendingEvents) {
+      if (e.contactId !== cid) continue;
+      if (e.added != null) r.booked.push(sydDay(e.added));
+      if (e.st === "cancelled" || e.st === "invalid" || e.start > now) continue;
+      r.held.push(sydDay(e.start)); if (e.st === "showed") r.showed.push(sydDay(e.start)); else if (e.st === "noshow") r.noShow.push(sydDay(e.start));
+    }
+    if (closedAt.has(cid)) r.closed = sydDay(closedAt.get(cid)!);
+    adRows.push(r);
+  }
+  adRows.sort((x, y) => x.lead.localeCompare(y.lead));
+  await sb.from("meta").upsert({ id: "ghlAds", data: { lastSyncAt: new Date().toISOString(), rows: adRows, note: "One row per ad-form lead, no contact details." }, updated_at: new Date().toISOString() });
   for (const k of Object.keys(days)) days[k].closeDaysSum = Math.round(days[k].closeDaysSum * 10) / 10;
 
   await writeMeta({
