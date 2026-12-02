@@ -10,7 +10,7 @@
 (function (root) {
   'use strict';
   var HQ = {};
-  HQ.VERSION = '4.2.4';
+  HQ.VERSION = '4.3.0';
   HQ.TZ = 'Australia/Sydney';
 
   /* ---------- text + number formatting ---------- */
@@ -145,7 +145,7 @@
   /* ---------- constants ---------- */
   HQ.STAGES = [
     ['opened', 'Opener sent'], ['replied', 'Replied'], ['goal', 'Goal'], ['situation', 'Current situation'],
-    ['pain', 'Pain & timeline'], ['pitched', 'Call pitched'], ['link_sent', 'Link / video sent'],
+    ['pain', 'Pain & timeline'], ['pitched', 'Call pitched'], ['link_sent', 'Booking link sent'],
     ['booked', 'Call booked'], ['call', 'Call held']
   ];
   HQ.STAGE_INDEX = {}; HQ.STAGES.forEach(function (s, i) { HQ.STAGE_INDEX[s[0]] = i; });
@@ -1686,11 +1686,14 @@
     });
     if (x.lastDir !== 'i') x.waitT = null;
     x.warm = x.inbound > 0;
-    // an automatic lead-magnet link isn't a DM we started
-    x.magnet = !!(x.msgs[0] && x.msgs[0].d === 'o' && x.inbound + x.outbound <= x.msgs.length && /widget\/survey\//i.test(x.msgs[0].m || ''));
+    // an automatic lead-magnet (recipe survey) link isn't a DM we started, and isn't a booking link (2 Dec 2026: Jordan)
+    var RECIPE = /widget\/survey\//i, BOOKING = /leadconnectorhq\.com\/widget\/book|\/widget\/bookings?\/|calendly\.com\//i;
+    x.recipe = x.msgs.some(function (m) { return m.d === 'o' && RECIPE.test(m.m || ''); });
+    x.magnet = !!(x.msgs[0] && x.msgs[0].d === 'o' && x.inbound + x.outbound <= x.msgs.length && RECIPE.test(x.msgs[0].m || '')) || (x.recipe && !x.warm);
     // pipeline stage (HQ.STAGES): what the setter picked, else read from the messages. A reply or a booked call always moves it on.
-    var auto = x.magnet ? HQ.STAGE_INDEX.link_sent : x.warm ? 1 : 0;
-    x.msgs.forEach(function (m) { if (m.d !== 'o' || !x.warm) return; var t = String(m.m || ''); if (/https?:\/\/|youtu\.?be|\.com\//i.test(t)) auto = Math.max(auto, HQ.STAGE_INDEX.link_sent); else if (/\b(jump|hop|get) on (a|the) (quick )?(call|phone|zoom)|\bbook (a|you in|in a|in for a) ?(quick )?(call|chat)?|\bquick (call|chat on the phone)/i.test(t)) auto = Math.max(auto, HQ.STAGE_INDEX.pitched); });
+    // Booking link sent = a GHL booking link only (recipe links, videos and voice notes don't count)
+    var auto = x.warm ? 1 : 0;
+    x.msgs.forEach(function (m) { if (m.d !== 'o') return; var t = String(m.m || ''); if (BOOKING.test(t)) auto = Math.max(auto, HQ.STAGE_INDEX.link_sent); else if (!x.warm) return; else if (/\b(jump|hop|get) on (a|the) (quick )?(call|phone|zoom)|\bbook (a|you in|in a|in for a) ?(quick )?(call|chat)?|\bquick (call|chat on the phone)/i.test(t)) auto = Math.max(auto, HQ.STAGE_INDEX.pitched); });
     if (/no.?show/i.test(x.stage || '')) auto = HQ.STAGE_INDEX.booked;
     var picked = HQ.STAGE_INDEX[d.dmStage];
     x.stageSet = picked != null; x.stageIdx = picked != null ? Math.max(picked, x.warm ? 1 : 0) : auto;
@@ -1701,21 +1704,24 @@
   };
   // who is where in the pipeline right now (each person counted once, in the furthest stage); 'not interested' kept apart
   HQ.dmStages = function (leads) {
+    var magnets = leads.filter(function (x) { return x.magnet && !x.stageSet && !x.bookedT; }).length;
+    leads = leads.filter(function (x) { return !(x.magnet && !x.stageSet && !x.bookedT); });
     var live = leads.filter(function (x) { return !x.closed; });
-    return { total: live.length, closed: leads.length - live.length, list: HQ.STAGES.map(function (s, i) {
+    return { total: live.length, closed: leads.length - live.length, magnets: magnets, list: HQ.STAGES.map(function (s, i) {
       var l = live.filter(function (x) { return x.stageIdx === i; }).sort(function (a, b) { return (b.lastT || 0) - (a.lastT || 0); });
       return { key: s[0], label: s[1], count: l.length, people: l };
     }) };
   };
   /* Copy-paste check: Instagram bans accounts that send the same DM over and over. Today's openers and follow-ups are
      compared with the person's name, emoji, punctuation and case taken out; 80%+ the same words = the same message. */
-  HQ.dmRepeats = function (threads, today) {
+  HQ.dmRepeats = function (threads, today, to) {
+    to = to || today;
     var list = [], voice = 0;
     (threads || []).forEach(function (x) {
       if (x.magnet) return;
       var nm = {}; String(x.name || '').toLowerCase().split(/[^\p{L}\p{N}]+/u).forEach(function (w) { if (w) nm[w] = 1; });
       (x.msgs || []).forEach(function (m, i) {
-        var t = m.d === 'o' ? Date.parse(m.t) : NaN; if (isNaN(t) || HQ.sydDay(t) !== today) return;
+        var t = m.d === 'o' ? Date.parse(m.t) : NaN; if (isNaN(t)) return; var dk = HQ.sydDay(t); if (dk < today || dk > to) return;
         var prev = x.msgs[i - 1]; if (prev && prev.d === 'i') return; // a reply to something they said
         if (prev && t - Date.parse(prev.t) < 6 * 3600000) return; // second bubble of the same message
         if (/^\[attachment\]$/.test(m.m || '')) { voice++; return; }
@@ -1732,12 +1738,15 @@
     groups = groups.filter(function (g) { return g.length > 1; }).sort(function (a, b) { return b.length - a.length; });
     return { checked: list.length, voice: voice, sent: groups.reduce(function (n, g) { return n + g.length; }, 0), groups: groups.map(function (g) { return { count: g.length, text: g[0].text, names: g.map(function (x) { return x.name; }) }; }) };
   };
-  HQ.dmDesk = function (rows, now, targets) {
+  // range (optional) = { from, to } Sydney days for the counts (follow-ups, outreach, replies, booked); default today
+  HQ.dmDesk = function (rows, now, targets, range) {
     now = now == null ? Date.now() : now; var T = Object.assign({}, HQ.SETTER_DEFAULTS, targets || {});
     var all = (rows || []).map(HQ.dmThread), leads = all.filter(function (x) { return x.lead && !x.client; });
     var today = HQ.sydDay(now), wk = HQ.weekStart(today);
+    var R = range && range.from ? { from: range.from, to: range.to > today ? today : range.to } : { from: today, to: today };
+    var inR = function (t) { if (t == null) return false; var k = HQ.sydDay(t); return k >= R.from && k <= R.to; };
     var open = function (x) { return !(x.closedT && x.closedT >= (x.lastT || 0)) && !(x.snoozeT && x.snoozeT > now && x.lastDir === 'o'); };
-    var on = function (t) { return t != null && HQ.sydDay(t) === today; };
+    var on = inR;
     var waiting = leads.filter(function (x) { return x.lastDir === 'i' && x.waitT != null && open(x) && now - x.waitT < 30 * 24 * DM_H && !(x.followedT && x.followedT > (x.lastT || 0)); })
       .map(function (x) { return Object.assign(x, { waitMins: Math.round((now - x.waitT) / 60000), late: (now - x.waitT) / 60000 > T.replyMins }); }).sort(function (a, b) { return b.waitMins - a.waitMins; });
     var due = [];
@@ -1750,12 +1759,14 @@
     });
     // people who talked to us come first, freshest first: they are the likeliest to answer
     due.sort(function (a, b) { return (b.warm - a.warm) || (b.touchT - a.touchT); });
-    var fuToday = leads.filter(function (x) { return x.followUps.some(on) || (on(x.followedT) && x.lastDir === 'o'); }).length;
+    // one follow-up per chat per day
+    var fuToday = 0; leads.forEach(function (x) { var d = {}; x.followUps.forEach(function (t) { if (on(t)) d[HQ.sydDay(t)] = 1; }); if (on(x.followedT) && x.lastDir === 'o') d[HQ.sydDay(x.followedT)] = 1; fuToday += Object.keys(d).length; });
+    var nDays = Math.round((Date.parse(R.to) - Date.parse(R.from)) / 864e5) + 1;
     var rep = []; leads.forEach(function (x) { x.replies.forEach(function (r) { if (on(r.t)) rep.push(r.mins); }); }); rep.sort(function (a, b) { return a - b; });
     var booked = leads.filter(function (x) { return x.bookedT && HQ.sydDay(x.bookedT) >= wk; }).length;
     var unsorted = all.filter(function (x) { return !x.lead && !x.leadSet && !x.client && x.lastT && now - x.lastT < 45 * 24 * DM_H; }).sort(function (a, b) { return b.lastT - a.lastT; });
     return { today: today, weekStart: wk, targets: T, waiting: waiting, late: waiting.filter(function (x) { return x.late; }).length, due: due, dueWarm: due.filter(function (x) { return x.warm; }).length,
-      followUpsToday: fuToday, repliesToday: rep.length, replyMedian: rep.length ? rep[Math.floor((rep.length - 1) / 2)] : null, bookedWeek: booked, startedToday: leads.filter(function (x) { return x.ours && !x.magnet && on(x.firstT); }).length, unsorted: unsorted, leads: leads.length, repeats: HQ.dmRepeats(leads, today), stages: HQ.dmStages(leads) };
+      followUpsToday: fuToday, repliesToday: rep.length, replyMedian: rep.length ? rep[Math.floor((rep.length - 1) / 2)] : null, bookedWeek: booked, bookedRange: leads.filter(function (x) { return on(x.bookedT); }).length, startedToday: leads.filter(function (x) { return x.ours && !x.magnet && on(x.firstT); }).length, unsorted: unsorted, leads: leads.length, repeats: HQ.dmRepeats(leads, R.from, R.to), stages: HQ.dmStages(leads), range: R, days: nDays };
   };
   // DMs started in [from, to], and how many of those people have answered
   HQ.dmFunnel = function (rows, from, to) {

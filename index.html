@@ -551,6 +551,7 @@ button.f-row:focus-visible{outline:2px solid var(--accent);border-radius:4px;}
 .tip{position:absolute;z-index:5;pointer-events:none;background:var(--text);color:var(--bg);font-size:var(--t-s);padding:8px 10px;border-radius:8px;white-space:nowrap;line-height:1.5;box-shadow:0 4px 14px rgba(0,0,0,.18);}
 .tip b{font-weight:600;}
 .tip .sw{margin-right:4px;vertical-align:middle;}
+.sq-when{display:flex;flex-direction:column;gap:6px;margin-bottom:12px;}
 .ads-when{display:flex;flex-direction:column;gap:6px;align-items:flex-end;}
 .ads-custom{display:flex;gap:8px;flex-wrap:wrap;font-size:var(--t-s);color:var(--muted);}
 .ads-custom input{background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:4px 6px;font:inherit;}
@@ -2548,7 +2549,7 @@ button.ov-c{cursor:pointer;} button.ov-c:hover{border-color:var(--border-strong)
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="hq-core.js?v=4.2.4"></script>
+<script src="hq-core.js?v=4.3.0"></script>
 <script>
 /* ---------- auth (Supabase) ---------- */
 (function(){
@@ -2867,7 +2868,7 @@ button.ov-c{cursor:pointer;} button.ov-c:hover{border-color:var(--border-strong)
 
   /* ---------- global strips: coverage banner + badges ---------- */
   function renderGlobal(){
-    try{ state.desk = state.loaded.hqDm ? HQ.dmDesk(state.hqDm, Date.now(), state.setterTargets) : null; }catch(e){ console.error('dm desk', e); state.desk=null; }
+    try{ state.desk = state.loaded.hqDm ? HQ.dmDesk(state.hqDm, Date.now(), state.setterTargets, dkWindow()) : null; state.deskToday = state.desk && dkSel!=='today' ? HQ.dmDesk(state.hqDm, Date.now(), state.setterTargets) : state.desk; }catch(e){ console.error('dm desk', e); state.desk=null; }
     renderCoverage();
     try{ renderStatusBar(); }catch(e){ console.error('status bar', e); }
     var fu = HQ.followUps(state.dms, Date.now(), false), mfu = HQ.followUps(state.dms, Date.now(), true);
@@ -6372,7 +6373,7 @@ button.ov-c{cursor:pointer;} button.ov-c:hover{border-color:var(--border-strong)
     return '<button type="button" class="pl-card" data-go="'+view+'"><span class="n">'+esc(name)+(admin?'<span class="pl-admin">ADMIN</span>':'')+'</span><span class="v">'+plVal(x?x.value:null, view==='sales'?'money':null)+'</span><span class="s">'+esc(sub)+'</span><span class="t">'+t+'</span></button>';
   }
   RENDER.home = function(){
-    plSeg(); var d = plData(), L = d.leads, S = d.sales, D = d.delivery, X = d.simple||{}, R = d.range, K = state.desk;
+    plSeg(); var d = plData(), L = d.leads, S = d.sales, D = d.delivery, X = d.simple||{}, R = d.range, K = state.deskToday||state.desk;
     var val = function(v, money){ return v==null ? '<span class="pl-blank">–</span>' : esc(money?HQ.money(v):num(v)); };
     var bar = function(p, cls){ return '<span class="ov-bar"><i class="'+(cls||'')+'" style="width:'+Math.max(0,Math.min(100,Math.round(p||0)))+'%"></i></span>'; };
     var P = X.plan||{}, act = X.active, html = '';
@@ -6416,6 +6417,18 @@ button.ov-c{cursor:pointer;} button.ov-c:hover{border-color:var(--border-strong)
   };
   /* ---------- DM desk: what the setter works from (targets at the top are Jordan's to change) ---------- */
   var dkStage = null, dkShow = {waiting:15, due:25, sort:8, stage:25}, dkBusy = {}, dkMenu = null;
+  // date range for the DM numbers (2 Dec 2026: Jordan wants to change dates here too)
+  var dkSel = (function(){ var v=read('hqDkRange')||'today'; return /^(today|yesterday|7|30|month|custom)$/.test(v)?v:'today'; })();
+  var dkCustom = (function(){ try{ var v=JSON.parse(read('hqDkCustom')||'null'); return v&&v.from&&v.to?v:null; }catch(e){ return null; } })();
+  function dkWindow(){
+    var t=HQ.sydDay(Date.now()), f=t, to=t, label='today';
+    if(dkSel==='yesterday'){ f=to=HQ.addDays(t,-1); label='yesterday'; }
+    else if(dkSel==='7'){ f=HQ.addDays(t,-6); label='last 7 days'; }
+    else if(dkSel==='30'){ f=HQ.addDays(t,-29); label='last 30 days'; }
+    else if(dkSel==='month'){ f=t.slice(0,8)+'01'; label='this month'; }
+    else if(dkSel==='custom' && dkCustom){ f=dkCustom.from<=dkCustom.to?dkCustom.from:dkCustom.to; to=dkCustom.from<=dkCustom.to?dkCustom.to:dkCustom.from; if(to>t) to=t; label=HQ.fmtDay(f,'short')+(f===to?'':' – '+HQ.fmtDay(to,'short')); }
+    return { from:f, to:to, label:label };
+  }
   function dkAgo(mins){ return mins<60 ? mins+'m' : (mins<2880 ? Math.round(mins/60)+'h' : Math.round(mins/1440)+'d'); }
   function dkLink(x){ return 'https://app.gohighlevel.com/v2/location/eeJATFo8DFPd1KxRMuDw/conversations/conversations/'+encodeURIComponent(x.id); }
   function dkMsg(x){ var m=x.msgs&&x.msgs[x.msgs.length-1]; if(!m) return '<div class="sq-m"><em>no text</em></div>'; return '<div class="sq-m">'+(m.d==='o'?'<em>You: </em>':'')+(m.m==='[attachment]'?'<em>voice note, photo or video</em>':esc(m.m||''))+'</div>'; }
@@ -6432,22 +6445,24 @@ button.ov-c{cursor:pointer;} button.ov-c:hover{border-color:var(--border-strong)
   }
   RENDER.desk = function(){
     var root=$('deskRoot'), K=state.desk; if(!root) return;
-    if(root.contains(document.activeElement) && document.activeElement.matches('[data-dk-target],[data-dk-sel]')) { dirty.desk=true; return; } // never redraw over a target being typed
+    if(root.contains(document.activeElement) && document.activeElement.matches('[data-dk-target],[data-dk-sel],[data-dk-date]')) { dirty.desk=true; return; } // never redraw over a target being typed
     if(!K){ root.innerHTML='<div class="ov-c">Loading DMs…</div>'; return; }
     var T=K.targets, mine=isAdmin && !setterMode(), h='';
     if(mine) h+='<div class="ov-c sq-t"><form id="dkTargets"><b class="sq-h">Setter targets</b><label>Follow-ups a day<input class="input" type="number" min="0" max="500" inputmode="numeric" data-dk-target="followUps" value="'+esc(T.followUps)+'"></label><label>Outreach a day<input class="input" type="number" min="0" max="500" inputmode="numeric" data-dk-target="outreach" value="'+esc(T.outreach)+'"></label><label>Reply within (min)<input class="input" type="number" min="1" max="1440" inputmode="numeric" data-dk-target="replyMins" value="'+esc(T.replyMins)+'"></label><label>Calls booked a week<input class="input" type="number" min="0" max="100" inputmode="numeric" data-dk-target="booked" value="'+esc(T.booked)+'"></label><span class="sq-st" id="dkSaved" role="status"></span></form><button type="button" class="btn" data-setter-preview="on">See setter’s view</button></div>';
     var pr=function(n,t){ return '<span class="ov-bar"><i class="'+(t&&n>=t?'ok':'')+'" style="width:'+(t?Math.min(100,Math.round(n/t*100)):0)+'%"></i></span>'; };
     var card=function(k,v,s,b,bad){ return '<div class="ov-c"><span class="ov-k">'+k+'</span><span class="ov-v sm'+(bad?' bad':'')+'">'+v+'</span>'+(b||'')+'<span class="ov-s">'+s+'</span></div>'; };
-    var RP=K.repeats||{groups:[],sent:0};
+    var RP=K.repeats||{groups:[],sent:0}, W=dkWindow(), nd=K.days||1, isToday=dkSel==='today', tFu=T.followUps*nd, tOut=T.outreach*nd;
+    h+='<div class="sq-when"><div class="range" role="group" aria-label="DM date range">'+[['today','Today'],['yesterday','Yesterday'],['7','7 days'],['30','30 days'],['month','This month'],['custom','Pick dates']].map(function(o){ return '<button type="button" data-dk-range="'+o[0]+'" aria-pressed="'+(dkSel===o[0])+'">'+o[1]+'</button>'; }).join('')+'</div>'+
+      (dkSel==='custom'?'<div class="ads-custom"><label>From <input type="date" data-dk-date="from" value="'+esc(K.range.from)+'"></label><label>To <input type="date" data-dk-date="to" value="'+esc(K.range.to)+'"></label></div>':'')+'</div>';
     h+='<div class="ov-g sq-5">'+
-      card('Follow-ups today', num(K.followUpsToday)+' <small>/ '+num(T.followUps)+'</small>', num(K.due.length)+' due now', pr(K.followUpsToday,T.followUps))+
-      card('Outreach today', num(K.startedToday)+' <small>/ '+num(T.outreach)+'</small>', RP.sent?'<span class="bad">'+num(RP.sent)+' copy-pasted</span>':(RP.checked?num(RP.checked)+' '+HQ.plural(RP.checked,'text','texts')+' checked, no copy-paste':'')+(RP.voice?(RP.checked?', ':'')+num(RP.voice)+' voice notes not checked':''), pr(K.startedToday,T.outreach))+
+      card('Follow-ups '+esc(W.label), num(K.followUpsToday)+' <small>/ '+num(tFu)+'</small>', num(K.due.length)+' due now'+(nd>1?' · target '+num(T.followUps)+' a day':''), pr(K.followUpsToday,tFu))+
+      card('Outreach '+esc(W.label), num(K.startedToday)+' <small>/ '+num(tOut)+'</small>', RP.sent?'<span class="bad">'+num(RP.sent)+' copy-pasted</span>':(RP.checked?num(RP.checked)+' '+HQ.plural(RP.checked,'text','texts')+' checked, no copy-paste':'')+(RP.voice?(RP.checked?', ':'')+num(RP.voice)+' voice notes not checked':''), pr(K.startedToday,T.outreach))+
       card('Waiting on us', num(K.waiting.length), K.late?'<span class="bad">'+num(K.late)+' over '+num(T.replyMins)+' min</span>':'all inside '+num(T.replyMins)+' min', '', K.late>0)+
-      card('Reply speed today', K.replyMedian==null?'–':dkAgo(K.replyMedian), K.repliesToday?num(K.repliesToday)+' '+(K.repliesToday===1?'reply':'replies')+', target '+num(T.replyMins)+' min':'no replies yet today', '', K.replyMedian!=null&&K.replyMedian>T.replyMins)+
-      card('Calls booked this week', num(K.bookedWeek)+' <small>/ '+num(T.booked)+'</small>', 'tap ⋯ then Call booked', pr(K.bookedWeek,T.booked))+'</div>';
+      card('Reply speed '+esc(W.label), K.replyMedian==null?'–':dkAgo(K.replyMedian), K.repliesToday?num(K.repliesToday)+' '+(K.repliesToday===1?'reply':'replies')+', target '+num(T.replyMins)+' min':'no replies '+(isToday?'yet today':esc(W.label)), '', K.replyMedian!=null&&K.replyMedian>T.replyMins)+
+      (isToday ? card('Calls booked this week', num(K.bookedWeek)+' <small>/ '+num(T.booked)+'</small>', 'tap ⋯ then Call booked', pr(K.bookedWeek,T.booked)) : (function(){ var tb=Math.max(1,Math.round(T.booked*nd/7)); return card('Calls booked '+esc(W.label), num(K.bookedRange)+' <small>/ '+num(tb)+'</small>', 'target '+num(T.booked)+' a week', pr(K.bookedRange,tb)); })())+'</div>';
     if(RP.groups.length) h+='<div class="ov-c sq-ban"><h2 class="ov-h"><span class="bad">Same message sent too many times</span></h2><p class="ov-s" style="margin:0 0 8px">Instagram bans accounts for this. Write each one differently.</p>'+RP.groups.slice(0,5).map(function(g){ return '<div class="ov-r"><span class="sq-m">'+esc(g.text)+'</span><b class="bad">'+num(g.count)+'×</b></div>'; }).join('')+'</div>';
     var SG=K.stages, mxs=Math.max.apply(null, SG.list.map(function(g){ return g.count; }).concat([1]));
-    h+='<div class="ov-c"><h2 class="ov-h">Pipeline <span>'+num(SG.total)+' people'+(SG.closed?', '+num(SG.closed)+' not interested':'')+'</span></h2><div class="sq-pipe" role="group" aria-label="Pipeline stages">'+SG.list.map(function(g){ return '<button type="button" data-dk-stage="'+g.key+'" aria-pressed="'+(dkStage===g.key)+'"><b>'+num(g.count)+'</b><span>'+esc(g.label)+'</span><i><u style="width:'+Math.round(g.count/mxs*100)+'%"></u></i></button>'; }).join('')+'</div>'+
+    h+='<div class="ov-c"><h2 class="ov-h">Pipeline <span>'+num(SG.total)+' people, where they are now'+(SG.closed?', '+num(SG.closed)+' not interested':'')+(SG.magnets?', '+num(SG.magnets)+' recipe-link chats left out':'')+'</span></h2><div class="sq-pipe" role="group" aria-label="Pipeline stages">'+SG.list.map(function(g){ return '<button type="button" data-dk-stage="'+g.key+'" aria-pressed="'+(dkStage===g.key)+'"><b>'+num(g.count)+'</b><span>'+esc(g.label)+'</span><i><u style="width:'+Math.round(g.count/mxs*100)+'%"></u></i></button>'; }).join('')+'</div>'+
       (dkStage?'<div class="sq-list sq-stl">'+(function(){ var g=SG.list.filter(function(x){ return x.key===dkStage; })[0], n=dkShow.stage; return (g.people.length?g.people.slice(0,n).map(function(x){ return dkRow(x,'stage'); }).join(''):'<div class="sq-empty">Nobody here.</div>')+(g.people.length>n?'<button type="button" class="btn sq-show" data-dk-more="stage">Show more ('+num(g.people.length-n)+')</button>':''); })()+'</div>':'<p class="ov-s">Tap a stage to see who’s in it.</p>')+'</div>';
     h+=dkList('Reply now', K.waiting, 'waiting', 'Nobody is waiting. Nice.');
     h+=dkList('Follow up', K.due, 'due', 'No follow-ups due.');
@@ -6461,13 +6476,14 @@ button.ov-c{cursor:pointer;} button.ov-c:hover{border-color:var(--border-strong)
   };
   document.addEventListener('toggle', function(ev){ var t=ev.target; if(!t.classList||!t.classList.contains('sq-more')) return; var r=t.closest('[data-dk-row]'); if(t.open){ dkMenu=r&&r.getAttribute('data-dk-row'); document.querySelectorAll('.sq-more[open]').forEach(function(o){ if(o!==t) o.open=false; }); } else if(dkMenu===(r&&r.getAttribute('data-dk-row'))) dkMenu=null; }, true);
   document.addEventListener('click', async function(ev){
+    var dr=ev.target.closest && ev.target.closest('[data-dk-range]'); if(dr){ dkSel=dr.getAttribute('data-dk-range'); store('hqDkRange', dkSel); if(dkSel==='custom' && !dkCustom){ var t0=HQ.sydDay(Date.now()); dkCustom={from:HQ.addDays(t0,-6), to:t0}; } dirty.global=true; renderNow('desk'); return; }
     var sg=ev.target.closest && ev.target.closest('[data-dk-stage]'); if(sg){ var sk=sg.getAttribute('data-dk-stage'); dkStage=dkStage===sk?null:sk; dkShow.stage=25; renderNow('desk'); return; }
     var mo=ev.target.closest && ev.target.closest('[data-dk-more]'); if(mo){ dkShow[mo.getAttribute('data-dk-more')]+=25; renderNow('desk'); return; }
     var b=ev.target.closest && ev.target.closest('[data-dk]');
     if(!b){ if(ev.target.closest && !ev.target.closest('.sq-more')) document.querySelectorAll('.sq-more[open]').forEach(function(o){ o.open=false; }); return; }
     b.disabled=true; dkMark(b.getAttribute('data-id'), b.getAttribute('data-dk'));
   });
-  document.addEventListener('change', function(ev){ var t=ev.target; if(t && t.getAttribute && t.getAttribute('data-dk-sel')){ var id=t.getAttribute('data-dk-sel'), v=t.value; t.blur(); dkMark(id, 'stage:'+v); } });
+  document.addEventListener('change', function(ev){ var t=ev.target; if(t && t.getAttribute && t.getAttribute('data-dk-date')){ var cur=dkCustom||{}, k=t.getAttribute('data-dk-date'); if(!t.value) return; cur[k]=t.value; if(!cur.from) cur.from=t.value; if(!cur.to) cur.to=t.value; dkCustom={from:cur.from,to:cur.to}; store('hqDkCustom', JSON.stringify(dkCustom)); t.blur(); dirty.global=true; renderNow('desk'); return; } if(t && t.getAttribute && t.getAttribute('data-dk-sel')){ var id=t.getAttribute('data-dk-sel'), v=t.value; t.blur(); dkMark(id, 'stage:'+v); } });
   async function dkMark(id, act){
     if(!supaClient || dkBusy[id]) return;
     dkBusy[id]=1; dkMenu=null;
