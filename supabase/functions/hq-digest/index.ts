@@ -42,8 +42,9 @@ async function run() {
   const R = HQ.pillarRange(HQ.sydDay(now), 30);
   const dc = await sb.rpc("hq_delivery_counts", { from_day: R.from, to_day: R.to }), db = await sb.rpc("hq_delivery_by_day", { from_day: HQ.PLAN.start, to_day: HQ.sydDay(now) });
   const summary = stripeSummary.find((r: J) => r.id === "current") || null;
-  const state = { tfResponses, tfDaily, igPosts, igStories, igAccount, meta, appSessions, adsDaily, adsCampaigns, stripe: summary ? { summary, customers } : null, stripeDaily, contentQueue, routineCalls: meta.routineCalls || null, deliveryCounts: dc.error ? null : dc.data, deliveryByDay: db.error ? null : db.data };
-  const d = HQ.computePillars(state, now, 30, {}), X = d.simple || {}, K = HQ.dmDesk(hqDm.map((r: J) => ({ id: r.id, data: r })), now, (await table("setter_targets")).find((t: J) => t.id === "current")), F = HQ.dmFunnel(hqDm.map((r: J) => ({ id: r.id, data: r })), R.from, R.to);
+  const dmRows = hqDm.map((r: J) => ({ id: r.id, data: r }));
+  const state = { hqDm: dmRows, tfResponses, tfDaily, igPosts, igStories, igAccount, meta, appSessions, adsDaily, adsCampaigns, stripe: summary ? { summary, customers } : null, stripeDaily, contentQueue, routineCalls: meta.routineCalls || null, deliveryCounts: dc.error ? null : dc.data, deliveryByDay: db.error ? null : db.data };
+  const d = HQ.computePillars(state, now, 30, {}), X = d.simple || {}, K = HQ.dmDesk(dmRows, now, (await table("setter_targets")).find((t: J) => t.id === "current")), F = { started: d.leads.outreach.value, replied: d.leads.replied.value, replyRate: d.leads.rates.replyRate };
   const red = HQ.firstRed({ started: F.started, replyRate: F.replyRate, showRate: d.leads.rates.showRate, closeRate: d.sales.closeRate.value }, 30);
   const e = HQ.esc, P = X.plan || {};
   const n = (v: J, money = false) => v == null ? "–" : money ? HQ.money(Math.round(v)) : HQ.num(v);
@@ -54,13 +55,13 @@ async function run() {
   for (const t of d.todo) if (t.key !== "calls") todo.push(`${e(t.label)}: ${t.count}`);
   const over = d.delivery.failedPayments.value; if (over) todo.push(`Overdue payments: ${over}`);
   const bad = HQ.healthRows(meta, now).filter((r: J) => r.chip === "red" || r.chip === "amber");
-  const held = d.leads.booked.held, booked = d.leads.booked.value == null ? null : Math.max(d.leads.booked.value, held || 0);
+  const booked = d.leads.booked.value; // same number as Overview and Leads
   const so = (X.soWhat || []).map((s: J) => `<li style="margin:0 0 9px"><b>${e(s.text)}</b><br><span style="color:#7A7064">→ ${e(s.next)}</span></li>`).join("");
   const leak = X.biggestLeak && X.biggestLeak.amount > 0 ? `<div style="background:#FBEAE7;border-radius:8px;padding:12px 14px;margin:16px 0"><b>Biggest leak: about ${HQ.money(X.biggestLeak.amount)}</b><br>${e(X.biggestLeak.text)} → ${e(X.biggestLeak.next)}</div>` : "";
   const html = `<div style="font:15px/1.5 Arial,sans-serif;color:#15110D;max-width:560px"><div style="color:#7A7064;font-size:13px">TasteForm HQ · ${e(HQ.fmtDay(HQ.sydDay(now), "short") || day)}</div>` +
     (so ? `<h2 style="font-size:18px;margin:14px 0 8px">What matters today</h2><ol style="padding-left:20px;margin:0">${so}</ol>` : `<p>Everything is on plan.</p>`) + leak +
     `<table style="width:100%;border-collapse:collapse;margin-top:8px"><tr><td style="color:#7A7064;font-size:13px">Last 30 days</td><td style="text-align:right;color:#7A7064;font-size:13px;padding:0 12px">Now</td><td style="text-align:right;color:#7A7064;font-size:13px">Plan</td></tr>` +
-    row("Paying clients", n(X.active), n(P.clients), X.active != null && X.active < P.clients) + row("Cash in (Stripe)", n(X.cash, true), "") + row("Leads", n(d.leads.headline.value), n(P.leadsMonth), d.leads.headline.value < P.leadsMonth) +
+    row("Paying clients", n(X.active), n(P.clients), X.active != null && X.active < P.clients) + row(X.cashNewie ? "Cash in (Stripe + Newie)" : "Cash in (Stripe)", n(X.cash, true), "") + row("Leads", n(d.leads.headline.value), n(P.leadsMonth), d.leads.headline.value < P.leadsMonth) +
     row("DMs started", n(F.started), "100", F.started < 100) + row("DM reply rate", F.replyRate == null ? "–" : F.replyRate + "%", "25%+", F.replyRate != null && F.replyRate < 25) + row("Calls booked", n(booked), "") + row("Closed", n(d.sales.closed.value), "") + row("Churn", X.churnPct == null ? "–" : X.churnPct + "%", P.churnMax + "% max", X.churnPct > P.churnMax) + `</table>` +
     (red ? `<p style="margin:14px 0 0"><b>Fix first:</b> ${e(red.text)}</p>` : "") + (todo.length ? `<p style="margin:10px 0 0"><b>Do today:</b> ${todo.slice(0, 5).join(" · ")}</p>` : "") +
     `<p style="margin:10px 0 0"><b>Setter queue now:</b> ${K.waiting.length} waiting, ${K.late} over ${K.targets.replyMins} min</p>` +

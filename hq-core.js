@@ -10,7 +10,7 @@
 (function (root) {
   'use strict';
   var HQ = {};
-  HQ.VERSION = '4.4.0';
+  HQ.VERSION = '4.5.0';
   HQ.TZ = 'Australia/Sydney';
 
   /* ---------- text + number formatting ---------- */
@@ -485,7 +485,11 @@
   // Jordan confirmed (meta/deliveryManual.left, dates from 1FIT) count up to the list's cutoff, and the daily check's
   // per-day count (hq_delivery_by_day) after it. Without the list it's the check's own count for the window.
   HQ.leftIn = function (dc, manual, byDay, from, to) {
-    if (!manual || !Array.isArray(manual.left) || !manual.cutoff) return dc && HQ.isNum(dc.left) ? dc.left : null;
+    if (!manual || !Array.isArray(manual.left) || !manual.cutoff) {
+      if (dc && HQ.isNum(dc.left)) return dc.left;
+      if (!byDay) return null;
+      var t = 0; Object.keys(byDay).forEach(function (k) { if (k >= from && k <= to) t += +(byDay[k] && byDay[k].left) || 0; }); return t;
+    }
     var n = manual.left.filter(function (x) { return x && x.date >= from && x.date <= to && x.date <= manual.cutoff; }).length;
     if (to > manual.cutoff) {
       if (!byDay) return dc && HQ.isNum(dc.left) ? Math.max(n, dc.left) : n;
@@ -546,8 +550,9 @@
         y.held = Math.max((y.held || 0) + (x.inGhl ? 0 : 1), y.showed + y.noShow);
         s += x.showed; ns += x.noShow; c += x.closed; b += x.booked; h += x.inGhl ? 0 : 1;
       });
-      d.booked = (g.booked || 0) + b;
       d.held = Math.max((g.held || 0) + h, (ghlMarked ? (g.showed || 0) + (g.noShow || 0) : 0) + s + ns);
+      // every call HQ adds on top of GHL's calendar was also a booking GHL never saw, so booked can't fall behind held
+      d.booked = (g.booked || 0) + b + Math.max(0, d.held - (g.held || 0) - h);
       d.showed = (ghlMarked ? g.showed || 0 : 0) + s; d.noShow = (ghlMarked ? g.noShow || 0 : 0) + ns;
       d.unmarked = Math.max(0, d.held - d.showed - d.noShow); d.closed = (g.closed || 0) + c;
       d.byFunnel = bf; d.manual = true; days[k] = d;
@@ -982,6 +987,8 @@
     // a lead = an application (apply page or Typeform) or an instant-form lead from the ads, the same count the
     // Friday scorecard uses
     var paidL = G ? G.paidLeads || 0 : 0, paidLP = GP ? GP.paidLeads || 0 : 0;
+    // DMs we started and who answered: read from the messages (hq_dm), the one source for every page (2 Dec 2026)
+    var DF = Array.isArray(state.hqDm) ? HQ.dmFunnel(state.hqDm, R.from, R.to) : null, DFP = DF && R.prevFrom ? HQ.dmFunnel(state.hqDm, R.prevFrom, R.prevTo) : null;
     var leads = {
       headline: m(appsAll.length + paidL, appsPrev.length + paidLP, { label: 'leads', apps: appsAll.length, paid: paidL }),
       paidLeads: m(G ? paidL : null, GP ? paidLP : null),
@@ -990,15 +997,15 @@
       applications: m(appsAll.length, appsPrev.length, { bySource: bySrc, qualified: fitKnown.length ? fitYes : null, qualifiedOf: fitKnown.length }),
       booked: m(booked, GP ? GP.booked : null, { fromDms: dmBooked, note: ghlOn ? null : 'Needs GoHighLevel', held: G ? G.held : null, upcoming7: ghlOn && HQ.isNum(ghl.upcoming7) ? ghl.upcoming7 : null }),
       showed: m(G && marked ? G.showed : null, GP && (GP.showed + GP.noShow) ? GP.showed : null, { note: showNote, noShow: G && marked ? G.noShow : null }),
-      outreach: m(G ? G.outreach : null, GP ? GP.outreach : null, { note: ghlOn ? null : 'Needs GoHighLevel' }),
-      replied: m(G ? G.replied : null, GP ? GP.replied : null),
+      outreach: m(DF ? DF.started : null, DFP ? DFP.started : null, { note: DF ? null : 'DMs not loaded' }),
+      replied: m(DF ? DF.replied : null, DFP ? DFP.replied : null),
       costPerBooked: m(null, null, { note: 'Needs ad spend' }),
       rates: {
         viewToStart: apW.opened ? HQ.pct(apW.started, apW.opened) : null,
         viewToApply: traffic.formViews.value ? HQ.pct(appsAll.length, traffic.formViews.value) : null,
         startToApply: apW.started ? HQ.pct(apW.submitted, apW.started) : null,
         applyToBooked: G && appsAll.length ? HQ.pct(G.booked, appsAll.length) : null, showRate: G && marked ? HQ.pct(G.showed, marked) : null,
-        replyRate: G && G.outreach ? HQ.pct(G.replied, G.outreach) : null
+        replyRate: DF ? DF.replyRate : null
       }
     };
 
@@ -1382,7 +1389,7 @@
         var a = apps.filter(function (x) { return x.day >= ws && x.day <= to; });
         var g = HQ.ghlSum(ghl, ws, to), gf = HQ.ghlFunnelSum(ghl, ws, to), ads = HQ.adsSum(state.adsDaily, ws, to);
         var paidSales = gf ? ((gf.paid_direct && gf.paid_direct.closed) || 0) + ((gf.paid_indirect && gf.paid_indirect.closed) || 0) : 0;
-        var lost = null; if (dl) { lost = 0; Object.keys(dl).forEach(function (k) { if (k >= ws && k <= to) lost += +dl[k].left || 0; }); }
+        var lost = meta.deliveryManual || dl ? HQ.leftIn(null, meta.deliveryManual, dl, ws, to) : null; // same leavers rule as Overview / Retention
         var f0 = byDayAcc[HQ.addDays(ws, -1)], f1 = null; for (var j = 0; j < 3 && f1 == null; j++) { var kk = HQ.addDays(to, -j); if (kk >= ws && byDayAcc[kk] != null) f1 = byDayAcc[kk]; }
         var fit = a.filter(function (x) { return x.inMarket != null; });
         var mw = manual[ws] || {};
@@ -1592,7 +1599,7 @@
     var fin = function (n) {
       var t = n.t; t.spend = Math.round(t.spend * 100) / 100;
       var per = function (x) { return x ? Math.round(t.spend / x * 100) / 100 : null; };
-      t.leadsBest = Math.max(t.leads, t.results); n.cpl = per(t.leadsBest); // Meta counts every form fill and DM conversation started; GHL only tags some n.cpb = per(t.booked); n.cps = per(t.showed); n.cac = per(t.clients);
+      /* Meta counts every form fill and DM conversation started; GHL only tags some */ t.leadsBest = Math.max(t.leads, t.results); n.cpl = per(t.leadsBest); n.cpb = per(t.booked); n.cps = per(t.showed); n.cac = per(t.clients);
       n.ctr = t.impressions ? Math.round(t.linkClicks / t.impressions * 10000) / 100 : null;
       n.kids = n.kids.filter(function (k) { return k.t.spend > 0 || k.t.leads || k.t.booked || k.t.clients; });
       n.kids.forEach(fin); n.kids.sort(function (a, b) { return b.t.spend - a.t.spend || b.t.leads - a.t.leads; });
@@ -1768,13 +1775,13 @@
     var booked = leads.filter(function (x) { return x.bookedT && HQ.sydDay(x.bookedT) >= wk; }).length;
     var unsorted = all.filter(function (x) { return !x.lead && !x.leadSet && !x.client && x.lastT && now - x.lastT < 45 * 24 * DM_H; }).sort(function (a, b) { return b.lastT - a.lastT; });
     return { today: today, weekStart: wk, targets: T, waiting: waiting, late: waiting.filter(function (x) { return x.late; }).length, due: due, dueWarm: due.filter(function (x) { return x.warm; }).length,
-      followUpsToday: fuToday, repliesToday: rep.length, replyMedian: rep.length ? rep[Math.floor((rep.length - 1) / 2)] : null, bookedWeek: booked, bookedRange: leads.filter(function (x) { return on(x.bookedT); }).length, startedToday: leads.filter(function (x) { return x.ours && !x.magnet && on(x.firstT); }).length, unsorted: unsorted, leads: leads.length, repeats: HQ.dmRepeats(leads, R.from, R.to), stages: HQ.dmStages(leads), range: R, days: nDays };
+      followUpsToday: fuToday, repliesToday: rep.length, replyMedian: rep.length ? rep[Math.floor((rep.length - 1) / 2)] : null, bookedWeek: booked, bookedRange: leads.filter(function (x) { return on(x.bookedT); }).length, startedToday: HQ.dmStarted(leads, R.from, R.to).length, unsorted: unsorted, leads: leads.length, repeats: HQ.dmRepeats(leads, R.from, R.to), stages: HQ.dmStages(leads), range: R, days: nDays };
   };
   /* Reply rate by opener (2 Dec 2026, Jordan: "when we send this message, we get this reply rate").
      Openers started in [from, to] are grouped by wording (names, emoji, punctuation and case taken out; 60%+ the same
      words = the same opener). Voice notes / videos are one group; chats whose first message isn't stored are "not loaded". */
   HQ.dmOpeners = function (rows, from, to) {
-    var l = (rows || []).map(HQ.dmThread).filter(function (x) { return x.lead && x.ours && !x.magnet && !x.client && x.firstT != null && HQ.sydDay(x.firstT) >= from && HQ.sydDay(x.firstT) <= to; });
+    var l = HQ.dmStarted((rows || []).map(HQ.dmThread), from, to);
     var groups = [], voice = { kind: 'voice', text: 'Voice note / video', list: [] }, unknown = { kind: 'unknown', text: 'First message not loaded yet', list: [] };
     l.forEach(function (x) {
       var t = x.opener;
@@ -1798,8 +1805,11 @@
     return { from: from, to: to, sent: l.length, replied: rep, rate: l.length ? HQ.pct(rep, l.length) : null, openers: out, unknown: unknown.list.length ? fin(unknown) : null };
   };
   // DMs started in [from, to], and how many of those people have answered
+  HQ.dmStarted = function (threads, from, to) {
+    return (threads || []).filter(function (x) { if (!(x.lead && !x.client && x.ours && !x.magnet && x.firstT != null)) return false; var k = HQ.sydDay(x.firstT); return k >= from && k <= to; });
+  };
   HQ.dmFunnel = function (rows, from, to) {
-    var l = (rows || []).map(HQ.dmThread).filter(function (x) { return x.lead && x.ours && !x.magnet && x.firstT != null && HQ.sydDay(x.firstT) >= from && HQ.sydDay(x.firstT) <= to; });
+    var l = HQ.dmStarted((rows || []).map(HQ.dmThread), from, to);
     var r = l.filter(function (x) { return x.warm; }).length;
     return { started: l.length, replied: r, replyRate: l.length ? HQ.pct(r, l.length) : null };
   };

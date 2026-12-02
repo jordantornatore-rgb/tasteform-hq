@@ -2553,7 +2553,7 @@ button.ov-c{cursor:pointer;} button.ov-c:hover{border-color:var(--border-strong)
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="hq-core.js?v=4.4.0"></script>
+<script src="hq-core.js?v=4.5.0"></script>
 <script>
 /* ---------- auth (Supabase) ---------- */
 (function(){
@@ -2730,7 +2730,7 @@ button.ov-c{cursor:pointer;} button.ov-c:hover{border-color:var(--border-strong)
     ['clients','Clients',['clients','checkins','delivery','challenge'],'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-4 3-6 6.500-6s6 2 6.500 6M16 5.500a3 3 0 0 1 0 6M17.500 14.500c2.300.700 3.600 2.500 4 5.500"/>'],
     ['content','Content',['content','analytics','traffic'],'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 10l4 2-4 2z"/>'],
     ['money','Money',['stripe','subs'],'<path d="M12 3v18M16.500 7.500C15.500 6 14 5.500 12 5.500c-2.500 0-4.500 1.200-4.500 3.200 0 4.600 9 2 9 6.600 0 2-2 3.200-4.500 3.200-2.200 0-4-.800-5-2.500"/>'],
-    ['more','More',['scorecard','time','routine','email','today','magnets','leads','dms','follow','funnel'],'<circle cx="5" cy="12" r="1.500"/><circle cx="12" cy="12" r="1.500"/><circle cx="19" cy="12" r="1.500"/>']
+    ['more','More',['scorecard','time','routine','email'],'<circle cx="5" cy="12" r="1.500"/><circle cx="12" cy="12" r="1.500"/><circle cx="19" cy="12" r="1.500"/>']
   ];
   var SUB_LABEL = {leadflow:'Numbers', apps:'Applications', sales:'Sales', ads:'Ads', links:'Funnel links', people:'Lead list', clients:'All clients', checkins:'Check-in replies', delivery:'Retention', challenge:'Challenge', content:'Plan', analytics:'Posted', traffic:'Traffic', stripe:'Revenue', subs:'Subscriptions', today:'Daily brief', magnets:'Magnets', leads:'Warm leads', dms:'Old DM scan', follow:'Old follow-ups', funnel:'Old funnel'};
   var SETTER_VIEWS = {desk:1, apps:1}, isSetter = false, setterPreview = false;
@@ -2759,8 +2759,10 @@ button.ov-c{cursor:pointer;} button.ov-c:hover{border-color:var(--border-strong)
   });
   // a module shows or hides its page button after it loads: keep the sections in step
   (function(){ var row=$('tabRow'); if(row && window.MutationObserver) new MutationObserver(function(){ renderNav(); }).observe(row, {attributes:true, subtree:true, attributeFilter:['hidden'], childList:true, characterData:true}); })();
+  /* retired 2 Dec 2026: pages built on the Chrome DM scan (last ran 26 Oct) and the likes scan. Their numbers were stale and disagreed with the DM page. */
+  var RETIRED = {today:1, magnets:1, leads:1, dms:1, follow:1, funnel:1};
   function setView(view, push){
-    if(!VIEWS[view] || (ADMIN_VIEWS[view] && !isAdmin)) view='home';
+    if(!VIEWS[view] || RETIRED[view] || (ADMIN_VIEWS[view] && !isAdmin)) view='home';
     if(setterMode() && !SETTER_VIEWS[view]) view='desk';
     currentView = view;
     Object.keys(VIEWS).forEach(function(k){ var el=$(VIEWS[k]); if(el) el.hidden = k!==view; });
@@ -2808,7 +2810,7 @@ button.ov-c{cursor:pointer;} button.ov-c:hover{border-color:var(--border-strong)
   };
   var sheetThemeEl=$('sheetTheme'); if(sheetThemeEl){ sheetThemeEl.textContent=themeLabel(); sheetThemeEl.addEventListener('click', window.__hqToggleTheme); }
   var themeTop=$('themeBtnTop'); if(themeTop) themeTop.addEventListener('click', window.__hqToggleTheme);
-  (function initView(){ var v=(location.hash||'').replace('#',''); currentView = VIEWS[v]?v:'home'; })();
+  (function initView(){ var v=(location.hash||'').replace('#',''); currentView = VIEWS[v]&&!{today:1,magnets:1,leads:1,dms:1,follow:1,funnel:1}[v]?v:'home'; })();
 
   /* ---------- sidebar collapse, status bar, keyboard shortcuts, command palette ---------- */
   var VIEW_LABEL={home:'Overview', desk:'DMs', traffic:'Traffic', leadflow:'Leads', sales:'Sales', delivery:'Delivery', scorecard:'Scorecard', people:'Lead list', today:'Daily brief', funnel:'Funnel', leads:'Warm Leads', dms:'Old DM scan', follow:'Old follow-ups', magnets:'Magnets', apps:'Applications', ads:'Meta Ads', content:'Content Engine', analytics:'Analytics', email:'Email', stripe:'Revenue', subs:'Subscriptions', challenge:'Challenge', routine:'Routine', time:'Time', links:'Funnel links', checkins:'Check-in replies', clients:'Clients'};
@@ -3627,7 +3629,7 @@ button.ov-c{cursor:pointer;} button.ov-c:hover{border-color:var(--border-strong)
     if(adsSel==='month'){ from=t.slice(0,7)+'-01'; to=t; label='this month'; }
     else if(adsSel==='lastmonth'){ var lm=HQ.addDays(t.slice(0,7)+'-01',-1).slice(0,7), b=HQ.monthBounds(lm); from=b.from; to=b.to; label=HQ.fmtDay(from,'short')+' – '+HQ.fmtDay(to,'short'); }
     else if(adsSel==='custom' && adsCustom){ from=adsCustom.from<=adsCustom.to?adsCustom.from:adsCustom.to; to=adsCustom.from<=adsCustom.to?adsCustom.to:adsCustom.from; if(to>t) to=t; label=HQ.fmtDay(from,'short')+' – '+HQ.fmtDay(to,'short'); }
-    else { var n=parseInt(adsSel,10)||7; to=y; from=HQ.addDays(y,-(n-1)); label='last '+n+' days'; }
+    else { var n=parseInt(adsSel,10)||7; to=t; from=HQ.addDays(t,-(n-1)); label='last '+n+' days'; }
     var keys=[]; for(var d=from; d<=to && keys.length<800; d=HQ.addDays(d,1)) keys.push(d);
     var prev=keys.map(function(k){ return HQ.addDays(k,-keys.length); });
     return { from:from, to:to, keys:keys, prev:prev, label:label, n:keys.length };
@@ -3645,7 +3647,7 @@ button.ov-c{cursor:pointer;} button.ov-c:hover{border-color:var(--border-strong)
     $('adsEmpty').hidden = !!(am||hasData); $('adsBody').hidden = !(am||hasData); $('adsRange').hidden = !(am||hasData);
     if(!am && !hasData){ metaEl.textContent = state.adsLoaded ? 'Paused: not connected, no data.' : 'Loading…'; return; }
     var resultLabel=(am&&am.resultLabel)||'results';
-    metaEl.textContent=(am&&am.lastSyncAt ? 'Synced '+(relTime(am.lastSyncAt)||'recently') : 'Not synced yet')+(am&&am.accountName?' · '+am.accountName:'')+' · a "result" = '+resultLabel+' · complete days only (to yesterday)';
+    metaEl.textContent=(am&&am.lastSyncAt ? 'Synced '+(relTime(am.lastSyncAt)||'recently') : 'Not synced yet')+(am&&am.accountName?' · '+am.accountName:'')+' · a "result" = '+resultLabel+' · today so far is included';
     var byDay={}; (state.adsDaily||[]).forEach(function(d){ byDay[d.date||d.id]=d; });
     var cur=sumAds(function(k){return byDay[k];}, W.keys), prev=sumAds(function(k){return byDay[k];}, W.prev), havePrev=prev.days>0;
     setText('adsSpend', cur.days?money(cur.spend):'–'); setHtml('adsSpendNote', cur.days ? esc(W.label)+(havePrev?deltaHtml(cur.spend,prev.spend,true,true):'') : 'no data');
@@ -6186,7 +6188,7 @@ button.ov-c{cursor:pointer;} button.ov-c:hover{border-color:var(--border-strong)
     doc('meta/autopost', 'content', function(d){ state.contentAutopost=d; state.contentMetaLoaded.autopost=true; });
     doc('meta/youtubePlan', 'content', function(d){ state.youtubePlan=d; });
     doc('meta/posting', 'content', function(d){ state.contentPosting=d; state.contentMetaLoaded.posting=true; });
-    sub(db.collection('hq_dm'), 'desk', 'hqDm');
+    sub(db.collection('hq_dm'), 'desk', 'hqDm', function(){ markDirty('pillars'); });
     doc('meta/dmDesk', 'meta', function(d){ state.dmDesk=d; });
     doc('meta/igApi', 'meta', function(d){ state.igApi=d; });
     doc('meta/newie', 'meta', function(d){ state.newie=d; markDirty('pillars'); });
@@ -6325,7 +6327,7 @@ button.ov-c{cursor:pointer;} button.ov-c:hover{border-color:var(--border-strong)
     return out;
   }
   document.addEventListener('hq-time-changed', function(){ markDirty('pillars'); });
-  function plState(){ return Object.assign({}, coreState(), { timeHours:plTimeHours(), igAccount:state.igAccount, contentQueue:state.contentQueue, routineCalls:state.routineCalls, deliveryCounts:state.deliveryCounts, appSessions:state.appSessions||null, adsDaily:state.adsDaily, deliveryByDay:state.deliveryByDay||null, stripeDaily:isAdmin?(state.stripe.daily||null):null }); }
+  function plState(){ return Object.assign({}, coreState(), { timeHours:plTimeHours(), igAccount:state.igAccount, contentQueue:state.contentQueue, routineCalls:state.routineCalls, deliveryCounts:state.deliveryCounts, appSessions:state.appSessions||null, adsDaily:state.adsDaily, deliveryByDay:state.deliveryByDay||null, hqDm:state.loaded.hqDm?state.hqDm:null, stripeDaily:isAdmin?(state.stripe.daily||null):null }); }
   function plData(){
     var s = plState();
     var opts = { dmScanOk:DM_SCAN_OK };
@@ -6391,8 +6393,7 @@ button.ov-c{cursor:pointer;} button.ov-c:hover{border-color:var(--border-strong)
       '<button type="button" class="ov-c" data-go="desk"><span class="ov-k">Waiting on a reply</span><span class="ov-v'+(K&&K.waiting.length?' bad':'')+'">'+(K?num(K.waiting.length):'<span class="pl-blank">–</span>')+'</span><span class="ov-s">'+(K?num(K.due.length)+' follow-ups due':'DMs loading')+'</span></button>'+
     '</div>';
     // the sales funnel, with Lachy's floors; calls come from every source, so no DM-to-call rate is claimed
-    var F = state.loaded.hqDm ? HQ.dmFunnel(state.hqDm, R.from, R.to) : {}, FL = HQ.DM_FLOORS, held = L.booked.held, booked = L.booked.value;
-    if(booked!=null && held!=null) booked = Math.max(booked, held);
+    var F = L.outreach.value!=null ? {started:L.outreach.value, replied:L.replied.value, replyRate:L.rates.replyRate} : {}, FL = HQ.DM_FLOORS, held = L.booked.held, booked = L.booked.value;
     var showR = L.rates.showRate, closeR = S.closeRate.value, red = HQ.firstRed({started:F.started, replyRate:F.replyRate, showRate:showR, closeRate:closeR}, R.days);
     var need = Math.round(FL.volumeMonth*R.days/30);
     var st = function(k, n, l, x, bad){ return '<div><div class="n'+(bad?' bad':'')+'">'+val(n)+'</div><div class="l">'+esc(l)+'</div><div class="x'+(bad?' bad':'')+'">'+esc(x||'')+'</div></div>'; };
@@ -6460,7 +6461,7 @@ button.ov-c{cursor:pointer;} button.ov-c:hover{border-color:var(--border-strong)
       (dkSel==='custom'?'<div class="ads-custom"><label>From <input type="date" data-dk-date="from" value="'+esc(K.range.from)+'"></label><label>To <input type="date" data-dk-date="to" value="'+esc(K.range.to)+'"></label></div>':'')+'</div>';
     h+='<div class="ov-g sq-5">'+
       card('Follow-ups '+esc(W.label), num(K.followUpsToday)+' <small>/ '+num(tFu)+'</small>', num(K.due.length)+' due now'+(nd>1?' · target '+num(T.followUps)+' a day':''), pr(K.followUpsToday,tFu))+
-      card('Outreach '+esc(W.label), num(K.startedToday)+' <small>/ '+num(tOut)+'</small>', RP.sent?'<span class="bad">'+num(RP.sent)+' copy-pasted</span>':(RP.checked?num(RP.checked)+' '+HQ.plural(RP.checked,'text','texts')+' checked, no copy-paste':'')+(RP.voice?(RP.checked?', ':'')+num(RP.voice)+' voice notes not checked':''), pr(K.startedToday,T.outreach))+
+      card('Outreach '+esc(W.label), num(K.startedToday)+' <small>/ '+num(tOut)+'</small>', RP.sent?'<span class="bad">'+num(RP.sent)+' copy-pasted</span>':(RP.checked?num(RP.checked)+' '+HQ.plural(RP.checked,'text','texts')+' checked, no copy-paste':'')+(RP.voice?(RP.checked?', ':'')+num(RP.voice)+' voice notes not checked':''), pr(K.startedToday,tOut))+
       card('Waiting on us', num(K.waiting.length), K.late?'<span class="bad">'+num(K.late)+' over '+num(T.replyMins)+' min</span>':'all inside '+num(T.replyMins)+' min', '', K.late>0)+
       card('Reply speed '+esc(W.label), K.replyMedian==null?'–':dkAgo(K.replyMedian), K.repliesToday?num(K.repliesToday)+' '+(K.repliesToday===1?'reply':'replies')+', target '+num(T.replyMins)+' min':'no replies '+(isToday?'yet today':esc(W.label)), '', K.replyMedian!=null&&K.replyMedian>T.replyMins)+
       (isToday ? card('Calls booked this week', num(K.bookedWeek)+' <small>/ '+num(T.booked)+'</small>', 'tap ⋯ then Call booked', pr(K.bookedWeek,T.booked)) : (function(){ var tb=Math.max(1,Math.round(T.booked*nd/7)); return card('Calls booked '+esc(W.label), num(K.bookedRange)+' <small>/ '+num(tb)+'</small>', 'target '+num(T.booked)+' a week', pr(K.bookedRange,tb)); })())+'</div>';
@@ -6473,7 +6474,7 @@ button.ov-c{cursor:pointer;} button.ov-c:hover{border-color:var(--border-strong)
     h+=dkList('Follow up', K.due, 'due', 'No follow-ups due.');
     if(mine){
       var m=HQ.dmFunnel(state.hqDm, K.today.slice(0,8)+'01', K.today);
-      h+='<div class="ov-c"><h2 class="ov-h">Your outreach</h2><div class="ov-r">New DMs today<b>'+num(K.startedToday)+'</b></div><div class="ov-r">New DMs this month<b>'+num(m.started)+' / '+HQ.DM_FLOORS.volumeMonth+'</b></div><div class="ov-r">Replied<b>'+num(m.replied)+(m.replyRate!=null?' ('+m.replyRate+'%)':'')+'</b></div></div>';
+      h+='<div class="ov-c"><h2 class="ov-h">Your outreach</h2><div class="ov-r">New DMs '+esc(W.label)+'<b>'+num(K.startedToday)+'</b></div><div class="ov-r">New DMs this month<b>'+num(m.started)+' / '+HQ.DM_FLOORS.volumeMonth+'</b></div><div class="ov-r">Replied<b>'+num(m.replied)+(m.replyRate!=null?' ('+m.replyRate+'%)':'')+'</b></div></div>';
       if(K.unsorted.length) h+='<div class="ov-c"><h2 class="ov-h">Sort these <span>'+num(K.unsorted.length)+'</span></h2><p class="ov-s" style="margin:0 0 8px">They messaged you first or the chat is long, so they could be friends. Your setter can’t see them until you tap Lead.</p><div class="sq-list">'+K.unsorted.slice(0,dkShow.sort).map(function(x){ return '<div class="sq-p"><div class="sq-n">'+esc(x.name)+'</div><div class="sq-m"><em>'+num(x.inbound)+' from them, '+num(x.outbound)+' from you</em></div><span class="sq-w">'+esc(relTime(new Date(x.lastT).toISOString())||'')+'</span><div class="sq-a"><button type="button" class="btn primary" data-dk="lead" data-id="'+esc(x.id)+'">Lead</button><button type="button" class="btn" data-dk="not_lead" data-id="'+esc(x.id)+'">Not a lead</button></div></div>'; }).join('')+'</div>'+(K.unsorted.length>dkShow.sort?'<button type="button" class="btn sq-show" data-dk-more="sort">Show more ('+num(K.unsorted.length-dkShow.sort)+')</button>':'')+'</div>';
     }
     var dd=state.dmDesk; h+='<div class="ov-foot"><span><i class="'+(dd&&dd.ok===false?'red':'')+'"></i>DMs from GoHighLevel, every 10 minutes'+(dd&&dd.lastAttemptAt?' · last '+esc(relTime(dd.lastAttemptAt)||''):'')+(dd&&dd.backfilled===false?' · still loading older chats':'')+'</span><span id="dkErr" role="alert" class="bad"></span></div>';
@@ -6605,9 +6606,9 @@ button.ov-c{cursor:pointer;} button.ov-c:hover{border-color:var(--border-strong)
       step('Clients', S2.closed||{value:null}, 'moved to Closed / Won in GoHighLevel')+
     '</div>'+
     '<p class="pl-note">Target (Lachy): '+FT.ref.starts+' form starts → '+FT.ref.applications+' applications → '+FT.ref.booked+' booked → '+FT.ref.showed+' showed → '+FT.ref.clients+' clients.'+(L.starts.value?' At your '+num(L.starts.value)+' starts that\u2019s '+Math.round(L.starts.value*FT.startToApply/100)+' applications, '+Math.round(L.starts.value*FT.startToApply/100*FT.applyToBooked/100)+' booked, '+Math.round(L.starts.value*FT.startToApply/100*FT.applyToBooked/100*FT.showRate/100)+' showed and '+Math.round(L.starts.value*FT.ref.clients/FT.ref.starts)+' clients.':'')+'</p>';
-    html += '<h3 class="pl-h">Instagram outreach (GoHighLevel)</h3><div class="pl-list">'+
-      plRow('Conversations started', 'new in the Instagram Leads pipeline', L.outreach)+
-      plRow('Replied', 'moved past Outreach', L.replied)+
+    html += '<h3 class="pl-h">Instagram outreach</h3><div class="pl-list">'+
+      plRow('DMs you started', 'first message was yours · recipe links and clients left out', L.outreach, {go:'desk'})+
+      plRow('Replied', 'of those, how many answered', L.replied)+
       plRow('Reply rate', 'replied ÷ started', {value:L.rates.replyRate, prev:null}, {fmt:'pct'})+
     '</div>';
     html += manualCallsHtml();
@@ -6624,7 +6625,7 @@ button.ov-c{cursor:pointer;} button.ov-c:hover{border-color:var(--border-strong)
     var d = plData(), S = d.sales, html = '';
     if(!S.connected.stripe || !S.connected.ghl) html += '<div class="pl-leak"><div class="k">Not connected yet</div><p>'+(!S.connected.stripe?(S.connected.stripeOff?'Revenue: waiting on Newie (Stripe is switched off). ':'Stripe: add a read-only restricted key (rk_live_…) to the Supabase Vault as <b>stripe_restricted_key</b>. '):'')+(!S.connected.ghl?'GoHighLevel: add the token to the Vault as <b>ghl_readonly_token</b>. ':'')+'Blank rows stay blank; nothing here is guessed.</p></div>';
     html += '<div class="pl-list">'+
-      plRow('Cash collected', S.payments?'every Stripe payment · '+num(S.payments.value)+' payments, '+num(S.newPayers.value)+' first-time':'every Stripe payment', S.headline, {fmt:'money', go:'stripe'})+
+      plRow('Cash collected', ((d.simple||{}).cashNewie?'Stripe + Newie · ':'every Stripe payment · ')+(S.payments?num(S.payments.value)+' Stripe payments, '+num(S.newPayers.value)+' first-time':''), S.headline, {fmt:'money', go:'stripe'})+
       plRow('Sales closed', (S.closed.note||'moved to Closed / Won in GHL')+(S.newPayers&&S.newPayers.value&&S.newPayers.value>(S.closed.value||0)?' · Stripe has '+num(S.newPayers.value)+' new paying '+HQ.plural(S.newPayers.value,'client')+' in this window':''), S.closed)+
       plRow('Close rate', 'closed ÷ calls that showed · target '+HQ.FUNNEL_TARGET.closeRate+'%+', S.closeRate, {fmt:'pct'})+
       plRow('Days from first contact to close', 'GHL lead created → closed', S.daysToClose, {fmt:'dp1', lowerIsBetter:true})+
@@ -6825,7 +6826,7 @@ button.ov-c{cursor:pointer;} button.ov-c:hover{border-color:var(--border-strong)
       step('Applied', x.applications, null, (k==='offplatform'?Object.keys(x.byMedium||{}).map(function(m){ return [m, num(x.byMedium[m])]; }):[]).concat([['Right market fit (25 to 40)', x.inMarket==null?'not asked yet':x.inMarket+'% of '+num(x.inMarketOf)]]))+
       conv('applied → booked', x.booked, x.applications)+
       step('Calls booked', x.booked, 'GoHighLevel sales calendar')+
-      conv('show rate (plan 70%+)', x.showed, x.held)+
+      conv('show rate (plan 70%+)', x.showed, x.showed==null?null:(x.showed||0)+(x.noShow||0))+
       step('Showed', x.showed, x.held&&x.showed==null?num(x.held)+' held, none marked showed / no-show yet':null)+
       conv('show → close', x.closed, x.showed)+
       step('Sales', x.closed, 'moved to Closed / Won in GoHighLevel');
