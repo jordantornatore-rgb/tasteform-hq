@@ -2553,7 +2553,7 @@ button.ov-c{cursor:pointer;} button.ov-c:hover{border-color:var(--border-strong)
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="hq-core.js?v=4.5.1"></script>
+<script src="hq-core.js?v=4.5.2"></script>
 <script>
 /* ---------- auth (Supabase) ---------- */
 (function(){
@@ -3951,6 +3951,7 @@ button.ov-c{cursor:pointer;} button.ov-c:hover{border-color:var(--border-strong)
     }
     setText('stripeMetaLine', 'Synced '+(relTime(m.lastSyncAt)||'recently')+' · hourly · read-only key'+(sum.rosterOk?' · 1FIT client list checked '+(relTime(sum.rosterAt)||'daily'):' · 1FIT client list not available, showing Stripe only')+(m.livemode===false?' · TEST MODE data':''));
     var cur=sum.currency||'AUD', risks=Array.isArray(sum.risks)?sum.risks:[], months=Array.isArray(sum.revenueByMonth)?sum.revenueByMonth:[];
+    var nwM=HQ.newieByMonth(state.newie), nwOn=Object.keys(nwM).length>0; if(nwOn){ var seen={}; months=months.map(function(x){ seen[x.month]=1; return Object.assign({}, x, {amount:Math.round(((x.amount||0)+(nwM[x.month]||0))*100)/100}); }); Object.keys(nwM).forEach(function(k){ if(!seen[k]) months.push({month:k, amount:nwM[k]}); }); months.sort(function(a,b){ return a.month<b.month?-1:1; }); }
     var cust=(s.customers||[]).filter(function(c){ return c && HQ.isNum(c.totalPaid); }), today=HQ.sydDay(Date.now());
     function $m(v){ return esc(HQ.money(v, cur, HQ.isNum(v)&&Math.round(v)!==v?2:0)); }
     function gap(a,b){ return Math.round((Date.parse(b+'T00:00:00Z')-Date.parse(a+'T00:00:00Z'))/864e5); }
@@ -3982,7 +3983,7 @@ button.ov-c{cursor:pointer;} button.ov-c:hover{border-color:var(--border-strong)
     var pif=cust.filter(function(c){ return c.status==='Paid in full'; }).sort(function(a,b){ return String(b.lastPaid).localeCompare(String(a.lastPaid)); });
     html+='<div class="grid2"><div class="panel"><h2>Payments at risk</h2><p class="rule">Failed or past-due in Stripe. Reach out before the next retry.</p>'+(risks.length?'<div class="table-wrap"><table class="scores"><thead><tr><th>Client</th><th>Status</th><th class="num">Amount</th></tr></thead><tbody>'+risks.map(function(r){ return '<tr><td class="op-name">'+esc(r.name||r.email||'client')+(function(){ var k=String(r.email||'').toLowerCase(), n=String(r.name||'').toLowerCase().replace(/\s+/g,' ').trim(), c=cust.find(function(x){ return (k&&(x.emails||[x.email]).indexOf(k)>=0) || (n&&String(x.name||'').toLowerCase()===n); }); return c&&c.in1Fit===false?'<div class="op-sample">not an active 1FIT client</div>':''; })()+'</td><td><span class="chip crit">'+esc(String(r.status||'').replace('_',' '))+'</span></td><td class="num">'+esc(HQ.money(r.amount, r.currency||cur, 2))+'</td></tr>'; }).join('')+'</tbody></table></div>':'<div class="empty-state">Nothing failed or past due.</div>')+'</div>'+
       '<div class="panel"><h2>Paid in full</h2><p class="rule">Paid upfront ($1,000+ in one go). No next payment expected; worth a check-in before their block ends.</p>'+(pif.length?'<div class="table-wrap"><table class="scores"><thead><tr><th>Client</th><th>Paid</th><th class="num">Upfront</th><th class="num">Total</th></tr></thead><tbody>'+pif.map(function(c){ var p=c.paidInFull||{}; return '<tr><td class="op-name">'+esc(c.name||c.email||'client')+'</td><td class="rv-when">'+esc(HQ.fmtDay(p.date||c.lastPaid,'short'))+'<span class="muted">'+esc(String(p.date||c.lastPaid).slice(0,4))+'</span></td><td class="num">'+$m(p.amount)+'</td><td class="num">'+$m(c.totalPaid)+'</td></tr>'; }).join('')+'</tbody></table></div>':'<div class="empty-state">No upfront payments.</div>')+'</div></div>';
-    html+='<div class="panel"><h2>Revenue by month</h2><p class="rule">Every successful Stripe payment (subscriptions, payment links, one-offs), net of refunds.</p>'+(months.length?'<div class="sc-hist" style="height:120px">'+(function(){ var mx=Math.max.apply(null, months.map(function(x){ return x.amount||0; }).concat([1])); return months.slice(-15).map(function(x,i,arr){ return '<div class="wk" title="'+esc(x.month)+': '+esc(HQ.money(x.amount, cur))+'"><div class="barwrap"><div class="bar'+(i===arr.length-1?' cur':'')+'" style="height:'+Math.max(2,(x.amount||0)/mx*100)+'%"></div></div><div class="lbl">'+esc(HQ.fmtDay(String(x.month).slice(0,7)+'-01','month').replace(/ 20(\d\d)$/," ’$1"))+'</div></div>'; }).join(''); })()+'</div>':'<div class="empty-state">No payments yet.</div>')+'</div>';
+    html+='<div class="panel"><h2>Revenue by month</h2><p class="rule">Every successful Stripe payment (subscriptions, payment links, one-offs), net of refunds'+(nwOn?', plus the Newie totals you gave me (spread evenly over their weeks). Same money as Cash in on the Overview.':'.')+'</p>'+(months.length?'<div class="sc-hist" style="height:120px">'+(function(){ var mx=Math.max.apply(null, months.map(function(x){ return x.amount||0; }).concat([1])); return months.slice(-15).map(function(x,i,arr){ return '<div class="wk" title="'+esc(x.month)+': '+esc(HQ.money(x.amount, cur))+'"><div class="barwrap"><div class="bar'+(i===arr.length-1?' cur':'')+'" style="height:'+Math.max(2,(x.amount||0)/mx*100)+'%"></div></div><div class="lbl">'+esc(HQ.fmtDay(String(x.month).slice(0,7)+'-01','month').replace(/ 20(\d\d)$/," ’$1"))+'</div></div>'; }).join(''); })()+'</div>':'<div class="empty-state">No payments yet.</div>')+'</div>';
     var F=roster?[['paying','In 1FIT'],['nostripe','Not on Stripe'],['free','Free'],['past','Past clients'],['oneoff','One-off'],['all','All']]:[['paying','Paying now'],['pif','Paid in full'],['stopped','Stopped'],['oneoff','One-off'],['all','All']], f=s.filter||'paying';
     if(!F.some(function(x){ return x[0]===f; })) f='paying';
     var FM={paying:isClient, nostripe:function(c){ return c.status==='Not paying on Stripe'; }, free:function(c){ return c.status==='Free (affiliate)'; }, past:function(c){ return c.status==='Past client'; }, pif:function(c){ return c.status==='Paid in full'; }, stopped:function(c){ return c.status==='Stopped paying'; }, oneoff:function(c){ return c.status==='One-off'; }, all:function(){ return true; }};
@@ -6327,7 +6328,7 @@ button.ov-c{cursor:pointer;} button.ov-c:hover{border-color:var(--border-strong)
     return out;
   }
   document.addEventListener('hq-time-changed', function(){ markDirty('pillars'); });
-  function plState(){ return Object.assign({}, coreState(), { timeHours:plTimeHours(), igAccount:state.igAccount, contentQueue:state.contentQueue, routineCalls:state.routineCalls, deliveryCounts:state.deliveryCounts, appSessions:state.appSessions||null, adsDaily:state.adsDaily, deliveryByDay:state.deliveryByDay||null, hqDm:state.loaded.hqDm?state.hqDm:null, stripeDaily:isAdmin?(state.stripe.daily||null):null }); }
+  function plState(){ return Object.assign({}, coreState(), { timeHours:plTimeHours(), igAccount:state.igAccount, contentQueue:state.contentQueue, routineCalls:state.routineCalls, deliveryCounts:state.deliveryCounts, appSessions:state.appSessions||null, adsDaily:state.adsDaily, deliveryByDay:state.deliveryByDay||null, adsCampaigns:state.adsCampaigns||[], adsItems:state.adsItems||[], hqDm:state.loaded.hqDm?state.hqDm:null, stripeDaily:isAdmin?(state.stripe.daily||null):null }); }
   function plData(){
     var s = plState();
     var opts = { dmScanOk:DM_SCAN_OK };
@@ -6408,7 +6409,7 @@ button.ov-c{cursor:pointer;} button.ov-c:hover{border-color:var(--border-strong)
     var todo = [], A = HQ.adsSum(state.adsDaily, R.from, R.to);
     if(K && K.waiting.length) todo.push(['Reply to DMs', K.waiting.length, 'desk']);
     d.todo.forEach(function(t){ if(t.key!=='calls' && (!t.admin||isAdmin)) todo.push([t.label, t.count, t.go]); });
-    if(isAdmin && D.failedPayments.value) todo.push(['Overdue payments', D.failedPayments.value, 'stripe']);
+    if(isAdmin && D.failedPayments.value) todo.push(['Overdue on Stripe (check Newie)', D.failedPayments.value, 'stripe']);
     if(K) todo.push(['Your new DMs today', K.startedToday, 'desk']);
     if(isAdmin && K && K.unsorted.length) todo.push(['Chats to sort for your setter', K.unsorted.length, 'desk']);
     var r = function(l, n, go){ return go ? '<button type="button" class="ov-r" data-go="'+go+'">'+esc(l)+'<b>'+n+'</b></button>' : '<div class="ov-r">'+esc(l)+'<b>'+n+'</b></div>'; };
@@ -6598,7 +6599,7 @@ button.ov-c{cursor:pointer;} button.ov-c:hover{border-color:var(--border-strong)
       step('Form starts', L.starts, L.starts.note)+
       conv('start → apply', L.rates.startToApply, FT.startToApply)+
       step('Applications', L.applications, null, src.concat([['Qualified', L.applications.qualified==null?'not marked yet':num(L.applications.qualified)+' of '+num(L.applications.qualifiedOf)], ['Before', L.applications.prev==null?'–':num(L.applications.prev)], ['Plus leads from ads (Meta: form fills + chats started; counted on Overview and the Scorecard)', L.paidLeads&&L.paidLeads.value!=null?num(L.paidLeads.value)+(L.paidLeads.inGhl!=null&&L.paidLeads.src==='meta'?' · '+num(L.paidLeads.inGhl)+' in GHL’s ad pipeline':''):'–']]))+
-      conv('apply → booked', L.rates.applyToBooked, FT.applyToBooked)+
+      conv('apply → booked'+(L.rates.applyToBooked>100?' (calls also come from DMs and ads)':''), L.rates.applyToBooked>100?null:L.rates.applyToBooked, L.rates.applyToBooked>100?null:FT.applyToBooked)+
       step('Booked calls', L.booked, L.booked.note||'GoHighLevel sales calendar · booked in this window', [['Calls held in this window', L.booked.held==null?'–':num(L.booked.held)], ['Calls in the next 7 days', L.booked.upcoming7==null?'–':num(L.booked.upcoming7)], ['Before', L.booked.prev==null?'–':num(L.booked.prev)], ['Cost per booked call', '<span class="pl-blank">needs ad spend</span>']].concat(DM_SCAN_OK&&L.booked.fromDms!=null?[['From DMs', num(L.booked.fromDms)]]:[]))+
       conv('show-up rate', L.rates.showRate, FT.showRate)+
       step('Showed', L.showed, L.showed.note, L.showed.noShow!=null?[['No-shows', num(L.showed.noShow)]]:null)+
@@ -6614,7 +6615,10 @@ button.ov-c{cursor:pointer;} button.ov-c:hover{border-color:var(--border-strong)
     html += manualCallsHtml();
     var FA = HQ.computeFunnels(plState(), Date.now(), plPeriod);
     html += '<h3 class="pl-h">By funnel · '+esc(FA.range.label)+'</h3><div class="pl-list">'+HQ.FUNNELS.map(function(f){ var x=FA.funnels[f.key]; return '<button type="button" class="pl-row" data-pl-funnel="'+f.key+'"><div class="l">'+esc(f.label)+'<small>'+num(x.applications)+' applied · '+(x.booked==null?'–':num(x.booked))+' booked · '+(x.closed==null?'–':num(x.closed))+' sold</small></div><div class="r"><span class="go">›</span></div></button>'; }).join('')+
-      (FA.untagged ? '<div class="pl-row"><div class="l">No tag<small>'+num(FA.untagged)+' applied through an untagged link. Swap in the Funnel links.</small></div></div>' : '')+'</div>';
+      (function(){ var o='', rest=['dm_outreach','unknown'].map(function(k){ return FA.funnels[k]; }).filter(function(x){ return x && ((x.applications||0)+(x.booked||0)+(x.closed||0))>0; });
+        rest.forEach(function(x){ o+='<div class="pl-row"><div class="l">'+esc(x.key==='unknown'?'No funnel known':x.label)+'<small>'+num(x.applications)+' applied · '+(x.booked==null?'–':num(x.booked))+' booked · '+(x.closed==null?'–':num(x.closed))+' sold'+(x.key==='unknown'?' · calls booked without a tagged application, and calls entered by hand':'')+'</small></div></div>'; });
+        var A=FA.funnels.all||FA.all; if(A) o+='<div class="pl-row"><div class="l"><b>All</b><small>'+num(A.applications)+' applied · '+(A.booked==null?'–':num(A.booked))+' booked · '+(A.closed==null?'–':num(A.closed))+' sold</small></div></div>';
+        return o; })()+'</div>';
     var LB = isAdmin && state.hqLeads ? HQ.leadBoard(state.hqLeads, Date.now()) : null;
     html += '<div class="pl-list">'+(false&&isAdmin?plRow('Needs follow-up', LB ? 'people who reached out and are waiting on you' : 'Lead list from GoHighLevel', {value:LB?LB.follow.length:null, prev:null}, {go:'people', lowerIsBetter:true}):'')+plRow('Applications to work through', 'opens Applications', null, {go:'apps', arrowOnly:true})+'</div>';
     html += '<p class="pl-note">Tap “What feeds this” under a step to see where it comes from. Booked calls and show-ups come from GoHighLevel: mark each sales call Showed or No-show there and the show-up rate fills in. Cost per call needs ad spend.'+(DM_SCAN_OK?'':' DM numbers are paused while the DM scan is fixed.')+'</p>';
@@ -6645,8 +6649,8 @@ button.ov-c{cursor:pointer;} button.ov-c:hover{border-color:var(--border-strong)
       plRow('Average weeks stayed', D.unit&&D.unit.fromStripe ? 'clients who left, from Stripe ('+num(D.unit.pastClients)+')' : 'working number: '+(HQ.UNIT_ECON||{retentionMonths:4.2}).retentionMonths+' months', D.avgWeeks, {fmt:'dp1'})+
       plRow('Check-ins on time', d.range.label, D.checkinsOnTime)+
       plRow('Check-in reply time', 'not tracked yet', D.checkinReplyTime)+
-      plRow('Monthly recurring', 'Stripe subscriptions only; most clients pay by link', D.mrr, {fmt:'money', go:isAdmin?'stripe':null})+
-      plRow('Overdue payments', 'clients in 1FIT past their usual date', D.failedPayments, {lowerIsBetter:true, go:isAdmin?'stripe':null})+
+      plRow('Monthly recurring', 'each paying client’s usual payment, scaled to a month · worked out from Stripe history, so Newie payers keep their old Stripe amount', D.mrr, {fmt:'money', go:isAdmin?'stripe':null})+
+      plRow('Overdue on Stripe', 'clients in 1FIT past their usual Stripe date · anyone now paying through Newie shows here too', D.failedPayments, {lowerIsBetter:true, go:isAdmin?'stripe':null})+
       (D.unit ? plRow('LTV · theoretical', HQ.money(D.unit.upfront)+' upfront + '+HQ.money(D.unit.price)+' a week × '+num(D.unit.weeks,1)+' weeks (how long clients who left stayed)', {value:D.unit.ltv, prev:null}, {fmt:'money'}) : '')+
       (D.unit ? plRow('LTV · actual', 'what clients who left really paid in total, from Stripe', {value:D.unit.actual, prev:null}, {fmt:'money', go:isAdmin?'stripe':null}) : '')+
       (D.pastStay&&D.pastStay.bands ? plRow('Left in month 1', 'clients who left, by how long they stayed (Stripe)', {value:D.pastStay.bands.under1, prev:null}, {lowerIsBetter:true})+

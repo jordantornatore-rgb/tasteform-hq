@@ -10,7 +10,7 @@
 (function (root) {
   'use strict';
   var HQ = {};
-  HQ.VERSION = '4.5.1';
+  HQ.VERSION = '4.5.2';
   HQ.TZ = 'Australia/Sydney';
 
   /* ---------- text + number formatting ---------- */
@@ -105,6 +105,11 @@
   HQ.sydNow = function (now) { return HQ.sydParts(now == null ? Date.now() : now); };
   HQ.isDayKey = function (k) { return typeof k === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(k); };
   // Calendar arithmetic on day keys is done in UTC so DST can never shift a day.
+  // Newie totals by month (same even spread as HQ.cashDays), so month charts match Cash in
+  HQ.newieByMonth = function (newie) {
+    var out = {}; (HQ.cashDays({ meta: { newie: newie } }) || []).forEach(function (r) { if (!r.newie) return; var m = r.date.slice(0, 7); out[m] = Math.round(((out[m] || 0) + r.amount) * 100) / 100; });
+    return out;
+  };
   HQ.addDays = function (key, n) {
     var t = new Date(key + 'T00:00:00Z'); t.setUTCDate(t.getUTCDate() + n);
     return t.getUTCFullYear() + '-' + HQ.pad(t.getUTCMonth() + 1) + '-' + HQ.pad(t.getUTCDate());

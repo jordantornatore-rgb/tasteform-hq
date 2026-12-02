@@ -53,7 +53,7 @@ async function run() {
   if (K.waiting.length) todo.push(`Reply to ${K.waiting.length} DM${K.waiting.length === 1 ? "" : "s"}`);
   if (K.due.length) todo.push(`${K.due.length} follow-ups due`);
   for (const t of d.todo) if (t.key !== "calls") todo.push(`${e(t.label)}: ${t.count}`);
-  const over = d.delivery.failedPayments.value; if (over) todo.push(`Overdue payments: ${over}`);
+  const over = d.delivery.failedPayments.value; if (over) todo.push(`Overdue on Stripe (check Newie): ${over}`);
   const bad = HQ.healthRows(meta, now).filter((r: J) => r.chip === "red" || r.chip === "amber");
   const booked = d.leads.booked.value; // same number as Overview and Leads
   const so = (X.soWhat || []).map((s: J) => `<li style="margin:0 0 9px"><b>${e(s.text)}</b><br><span style="color:#7A7064">→ ${e(s.next)}</span></li>`).join("");
