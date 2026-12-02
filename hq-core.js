@@ -10,7 +10,7 @@
 (function (root) {
   'use strict';
   var HQ = {};
-  HQ.VERSION = '4.2.3';
+  HQ.VERSION = '4.2.4';
   HQ.TZ = 'Australia/Sydney';
 
   /* ---------- text + number formatting ---------- */
@@ -1512,10 +1512,10 @@
     var costMonth = !range && meta.costs && meta.costs.months && meta.costs.months[ym] || null;
     var G = HQ.ghlFunnelSum(ghl, B.from, to);
     // ad spend by funnel from campaign names; spend we can't place stays "ads, no funnel in the name"
-    var ads = { paid_direct: 0, paid_indirect: 0, other: 0 }, haveAds = false;
+    var ads = { paid_direct: 0, paid_indirect: 0, other: 0 }, adLeads = { paid_direct: 0, paid_indirect: 0, other: 0 }, haveAds = false;
     (state.adsCampaigns || []).forEach(function (c) {
       var f = HQ.adFunnelOf(c.name), daily = c.daily || {};
-      Object.keys(daily).forEach(function (k) { if (k < B.from || k > to) return; var sp = +(daily[k] && daily[k].spend); if (!HQ.isNum(sp)) return; haveAds = true; ads[f || 'other'] += sp; });
+      Object.keys(daily).forEach(function (k) { if (k < B.from || k > to) return; var sp = +(daily[k] && daily[k].spend); if (!HQ.isNum(sp)) return; haveAds = true; ads[f || 'other'] += sp; adLeads[f || 'other'] += +(daily[k].results) || 0; });
     });
     if (!haveAds) { var tot = HQ.adsSum(state.adsDaily, B.from, to); if (tot) { haveAds = true; ads.other = tot.spend; } }
     // the funnel's own conversion rates over the last 90 days, if there's enough to go on; otherwise the plan's
@@ -1532,6 +1532,7 @@
       var cost = listed == null && adSpend == null ? null : (listed || 0) + (adSpend || 0);
       var clients = G ? (g ? g.closed : 0) : null;
       var leads = apps.filter(function (a) { return a.funnel === k; }).length + (k === 'paid_direct' && gAll ? gAll.paidLeads || 0 : 0);
+      if (paid && haveAds) leads = Math.max(leads, adLeads[k] || 0); // Meta's form fills + DM conversations, when GHL has fewer
       var booked = G ? (g ? g.booked : 0) : null, showed = g && (g.showed + g.noShow) ? g.showed : null;
       // rates: own numbers when the 90 days hold at least 5 of the step's denominator
       var q = r90 && r90[k] || null, l90 = apps90.filter(function (a) { return a.funnel === k; }).length;
@@ -1591,7 +1592,7 @@
     var fin = function (n) {
       var t = n.t; t.spend = Math.round(t.spend * 100) / 100;
       var per = function (x) { return x ? Math.round(t.spend / x * 100) / 100 : null; };
-      t.leadsBest = Math.max(t.leads, t.metaLeads); n.cpl = per(t.leadsBest); // Meta counts every form fill; GHL only the ones it could tag n.cpb = per(t.booked); n.cps = per(t.showed); n.cac = per(t.clients);
+      t.leadsBest = Math.max(t.leads, t.results); n.cpl = per(t.leadsBest); // Meta counts every form fill and DM conversation started; GHL only tags some n.cpb = per(t.booked); n.cps = per(t.showed); n.cac = per(t.clients);
       n.ctr = t.impressions ? Math.round(t.linkClicks / t.impressions * 10000) / 100 : null;
       n.kids = n.kids.filter(function (k) { return k.t.spend > 0 || k.t.leads || k.t.booked || k.t.clients; });
       n.kids.forEach(fin); n.kids.sort(function (a, b) { return b.t.spend - a.t.spend || b.t.leads - a.t.leads; });

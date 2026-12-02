@@ -2548,7 +2548,7 @@ button.ov-c{cursor:pointer;} button.ov-c:hover{border-color:var(--border-strong)
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="hq-core.js?v=4.2.3"></script>
+<script src="hq-core.js?v=4.2.4"></script>
 <script>
 /* ---------- auth (Supabase) ---------- */
 (function(){
@@ -3664,7 +3664,7 @@ button.ov-c{cursor:pointer;} button.ov-c:hover{border-color:var(--border-strong)
     var st=Object.assign({}, plState(), { adsCampaigns:state.adsCampaigns||[], adsItems:state.adsItems||[] });
     var T=HQ.adsTree(st, W.from, W.to), tgt=HQ.CAC_PLAN.target;
     var cells=function(n){ var t=n.t; return '<td class="num">'+money(t.spend)+'</td><td class="num" title="Meta: '+num(t.metaLeads)+' · tagged in GHL: '+num(t.leads)+'">'+num(t.leadsBest)+'</td>'+adsMoneyCell(n.cpl)+'<td class="num">'+num(t.booked)+'</td>'+adsMoneyCell(n.cpb)+'<td class="num">'+num(t.showed)+'</td><td class="num">'+num(t.clients)+'</td>'+adsMoneyCell(n.cac, tgt); };
-    var stat=function(s){ if(!s) return ''; var on=String(s).toUpperCase()==='ACTIVE'; return '<span class="st'+(on?' on':'')+'">'+(on?'live':String(s).toLowerCase().replace(/_/g,' '))+'</span>'; };
+    var stat=function(s){ if(!s) return ''; var on=String(s).toUpperCase()==='ACTIVE'; return '<span class="st'+(on?' on':'')+'">'+(on?'live':String(s).toLowerCase().replace(/^(campaign|adset)_paused$/,'paused').replace(/_/g,' '))+'</span>'; };
     var rows=[];
     T.campaigns.forEach(function(c){
       var ck='c:'+c.id, co=!!adsOpen[ck];
