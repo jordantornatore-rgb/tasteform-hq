@@ -83,6 +83,8 @@ async function run() {
       lastAt: iso(last.dateAdded), lastDir: last.direction === "outbound" ? "o" : "i", lastInAt: lastIn?.t || null, lastOutAt: lastOut?.t || null,
       events: ev.slice(-80), inbound: ev.filter((e) => e.d === "i").length, outbound: ev.filter((e) => e.d === "o").length,
       stage: opp ? stage[opp.pipelineStageId] || null : old.stage || null, client, syncedAt: started,
+      // the first message, kept for the reply-rate-by-opener table (leads only; text never stored for friends / clients)
+      opener: lead ? (old.opener || (!truncated && all[0].direction === "outbound" ? { t: iso(all[0].dateAdded), m: String(all[0].body || (all[0].attachments?.length ? "[attachment]" : "")).slice(0, 240) } : null)) : null,
       msgs: lead ? all.slice(-6).map((x) => ({ d: x.direction === "outbound" ? "o" : "i", t: iso(x.dateAdded), m: String(x.body || (x.attachments?.length ? "[attachment]" : "")).slice(0, 240) })) : [],
     };
     const { error: e2 } = await sb.rpc("hq_dm_sync", { p_id: c.id, p_data: d });

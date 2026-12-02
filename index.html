@@ -551,6 +551,10 @@ button.f-row:focus-visible{outline:2px solid var(--accent);border-radius:4px;}
 .tip{position:absolute;z-index:5;pointer-events:none;background:var(--text);color:var(--bg);font-size:var(--t-s);padding:8px 10px;border-radius:8px;white-space:nowrap;line-height:1.5;box-shadow:0 4px 14px rgba(0,0,0,.18);}
 .tip b{font-weight:600;}
 .tip .sw{margin-right:4px;vertical-align:middle;}
+.sq-rr{display:flex;gap:24px;flex-wrap:wrap;margin:4px 0 12px;}
+.sq-rr div{display:flex;flex-direction:column;} .sq-rr b{font-family:var(--font-display, inherit);font-size:28px;line-height:1.1;} .sq-rr span{font-size:var(--t-s);color:var(--muted);}
+.sq-rr b.good,.sq-ot td.good{color:var(--good, #3fb950);} .sq-rr b.bad,.sq-ot td.bad{color:var(--bad, #f85149);}
+.sq-ot td.sq-otx{max-width:520px;white-space:normal;line-height:1.35;} .sq-ot .st{font-size:11px;color:var(--muted);margin-left:6px;}
 .sq-when{display:flex;flex-direction:column;gap:6px;margin-bottom:12px;}
 .ads-when{display:flex;flex-direction:column;gap:6px;align-items:flex-end;}
 .ads-custom{display:flex;gap:8px;flex-wrap:wrap;font-size:var(--t-s);color:var(--muted);}
@@ -2549,7 +2553,7 @@ button.ov-c{cursor:pointer;} button.ov-c:hover{border-color:var(--border-strong)
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="hq-core.js?v=4.3.0"></script>
+<script src="hq-core.js?v=4.4.0"></script>
 <script>
 /* ---------- auth (Supabase) ---------- */
 (function(){
@@ -6416,7 +6420,7 @@ button.ov-c{cursor:pointer;} button.ov-c:hover{border-color:var(--border-strong)
     setHtml('plHome', '<div class="ov">'+html+'</div>');
   };
   /* ---------- DM desk: what the setter works from (targets at the top are Jordan's to change) ---------- */
-  var dkStage = null, dkShow = {waiting:15, due:25, sort:8, stage:25}, dkBusy = {}, dkMenu = null;
+  var dkStage = null, dkShow = {waiting:15, due:25, sort:8, stage:25, openers:10}, dkBusy = {}, dkMenu = null;
   // date range for the DM numbers (2 Dec 2026: Jordan wants to change dates here too)
   var dkSel = (function(){ var v=read('hqDkRange')||'today'; return /^(today|yesterday|7|30|month|custom)$/.test(v)?v:'today'; })();
   var dkCustom = (function(){ try{ var v=JSON.parse(read('hqDkCustom')||'null'); return v&&v.from&&v.to?v:null; }catch(e){ return null; } })();
@@ -6464,6 +6468,7 @@ button.ov-c{cursor:pointer;} button.ov-c:hover{border-color:var(--border-strong)
     var SG=K.stages, mxs=Math.max.apply(null, SG.list.map(function(g){ return g.count; }).concat([1]));
     h+='<div class="ov-c"><h2 class="ov-h">Pipeline <span>'+num(SG.total)+' people, where they are now'+(SG.closed?', '+num(SG.closed)+' not interested':'')+(SG.magnets?', '+num(SG.magnets)+' recipe-link chats left out':'')+'</span></h2><div class="sq-pipe" role="group" aria-label="Pipeline stages">'+SG.list.map(function(g){ return '<button type="button" data-dk-stage="'+g.key+'" aria-pressed="'+(dkStage===g.key)+'"><b>'+num(g.count)+'</b><span>'+esc(g.label)+'</span><i><u style="width:'+Math.round(g.count/mxs*100)+'%"></u></i></button>'; }).join('')+'</div>'+
       (dkStage?'<div class="sq-list sq-stl">'+(function(){ var g=SG.list.filter(function(x){ return x.key===dkStage; })[0], n=dkShow.stage; return (g.people.length?g.people.slice(0,n).map(function(x){ return dkRow(x,'stage'); }).join(''):'<div class="sq-empty">Nobody here.</div>')+(g.people.length>n?'<button type="button" class="btn sq-show" data-dk-more="stage">Show more ('+num(g.people.length-n)+')</button>':''); })()+'</div>':'<p class="ov-s">Tap a stage to see who’s in it.</p>')+'</div>';
+    h+=dkOpeners(K);
     h+=dkList('Reply now', K.waiting, 'waiting', 'Nobody is waiting. Nice.');
     h+=dkList('Follow up', K.due, 'due', 'No follow-ups due.');
     if(mine){
@@ -6474,6 +6479,26 @@ button.ov-c{cursor:pointer;} button.ov-c:hover{border-color:var(--border-strong)
     var dd=state.dmDesk; h+='<div class="ov-foot"><span><i class="'+(dd&&dd.ok===false?'red':'')+'"></i>DMs from GoHighLevel, every 10 minutes'+(dd&&dd.lastAttemptAt?' · last '+esc(relTime(dd.lastAttemptAt)||''):'')+(dd&&dd.backfilled===false?' · still loading older chats':'')+'</span><span id="dkErr" role="alert" class="bad"></span></div>';
     root.innerHTML=h;
   };
+  // reply rate by opener: the page's dates when they cover a week or more, else the last 30 days (replies take days)
+  function dkOpeners(K){
+    var R=K.range, short=(K.days||1)<7, to=R.to, from=short?HQ.addDays(K.today,-29):R.from, n=Math.round((Date.parse(to)-Date.parse(from))/864e5)+1;
+    var O=HQ.dmOpeners(state.hqDm, from, to), P=HQ.dmOpeners(state.hqDm, HQ.addDays(from,-n), HQ.addDays(from,-1));
+    var lbl=short?'last 30 days':dkWindow().label, F=HQ.DM_FLOORS.reply;
+    var rateCls=function(r){ return r==null?'':(r>=F?'good':'bad'); };
+    var h='<div class="ov-c"><h2 class="ov-h">Reply rate by opener <span>'+esc(lbl)+'</span></h2>';
+    h+='<div class="sq-rr"><div><b class="'+rateCls(O.rate)+'">'+(O.rate==null?'–':O.rate+'%')+'</b><span>reply rate · '+num(O.replied)+' of '+num(O.sent)+' new DMs</span></div><div><b>'+(P.rate==null?'–':P.rate+'%')+'</b><span>the '+n+' days before · '+num(P.replied)+' of '+num(P.sent)+'</span></div><div><b>'+F+'%</b><span>floor (Lachy)</span></div></div>';
+    if(!O.openers.length && !O.unknown) h+='<div class="sq-empty">No new DMs in this window.</div>';
+    else {
+      h+='<div class="table-wrap"><table class="scores sq-ot"><thead><tr><th>Opener</th><th class="num">Sent</th><th class="num">Replied</th><th class="num">Reply rate</th><th class="num">Booked</th></tr></thead><tbody>'+
+        O.openers.concat(O.unknown?[O.unknown]:[]).slice(0,dkShow.openers).map(function(o){
+          var txt=o.kind==='text'?'“'+esc(String(o.text).slice(0,160))+(String(o.text).length>160?'…':'')+'”':'<i>'+esc(o.text)+'</i>';
+          return '<tr><td class="sq-otx" title="'+esc(o.names.slice(0,12).join(', '))+'">'+txt+(o.sent<5&&o.kind!=='unknown'?'<span class="st">small sample</span>':'')+'</td><td class="num">'+num(o.sent)+'</td><td class="num">'+num(o.replied)+'</td><td class="num '+(o.sent>=5?rateCls(o.rate):'')+'">'+(o.rate==null?'–':o.rate+'%')+'</td><td class="num">'+num(o.booked)+'</td></tr>';
+        }).join('')+'</tbody></table></div>';
+      var more=O.openers.length+(O.unknown?1:0)-dkShow.openers; if(more>0) h+='<button type="button" class="btn sm" data-dk-more="openers">Show '+Math.min(more,10)+' more</button>';
+    }
+    h+='<p class="ov-s" style="margin:8px 0 0">Similar openers are grouped (names, emoji and small wording changes ignored). A rate needs about 5 sends before it means much, and DMs from the last 2 days are still getting replies.'+(O.unknown?' “Not loaded” chats fill in over the next hour.':'')+'</p></div>';
+    return h;
+  }
   document.addEventListener('toggle', function(ev){ var t=ev.target; if(!t.classList||!t.classList.contains('sq-more')) return; var r=t.closest('[data-dk-row]'); if(t.open){ dkMenu=r&&r.getAttribute('data-dk-row'); document.querySelectorAll('.sq-more[open]').forEach(function(o){ if(o!==t) o.open=false; }); } else if(dkMenu===(r&&r.getAttribute('data-dk-row'))) dkMenu=null; }, true);
   document.addEventListener('click', async function(ev){
     var dr=ev.target.closest && ev.target.closest('[data-dk-range]'); if(dr){ dkSel=dr.getAttribute('data-dk-range'); store('hqDkRange', dkSel); if(dkSel==='custom' && !dkCustom){ var t0=HQ.sydDay(Date.now()); dkCustom={from:HQ.addDays(t0,-6), to:t0}; } dirty.global=true; renderNow('desk'); return; }

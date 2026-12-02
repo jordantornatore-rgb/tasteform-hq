@@ -10,7 +10,7 @@
 (function (root) {
   'use strict';
   var HQ = {};
-  HQ.VERSION = '4.3.0';
+  HQ.VERSION = '4.4.0';
   HQ.TZ = 'Australia/Sydney';
 
   /* ---------- text + number formatting ---------- */
@@ -1686,6 +1686,8 @@
     });
     if (x.lastDir !== 'i') x.waitT = null;
     x.warm = x.inbound > 0;
+    // the first message we sent (stored by the sync; else the oldest kept message when the whole chat is kept)
+    x.opener = d.opener && d.opener.m != null ? String(d.opener.m) : (x.ours && x.msgs[0] && x.msgs[0].d === 'o' && x.inbound + x.outbound <= x.msgs.length ? String(x.msgs[0].m || '') : null);
     // an automatic lead-magnet (recipe survey) link isn't a DM we started, and isn't a booking link (2 Dec 2026: Jordan)
     var RECIPE = /widget\/survey\//i, BOOKING = /leadconnectorhq\.com\/widget\/book|\/widget\/bookings?\/|calendly\.com\//i;
     x.recipe = x.msgs.some(function (m) { return m.d === 'o' && RECIPE.test(m.m || ''); });
@@ -1767,6 +1769,33 @@
     var unsorted = all.filter(function (x) { return !x.lead && !x.leadSet && !x.client && x.lastT && now - x.lastT < 45 * 24 * DM_H; }).sort(function (a, b) { return b.lastT - a.lastT; });
     return { today: today, weekStart: wk, targets: T, waiting: waiting, late: waiting.filter(function (x) { return x.late; }).length, due: due, dueWarm: due.filter(function (x) { return x.warm; }).length,
       followUpsToday: fuToday, repliesToday: rep.length, replyMedian: rep.length ? rep[Math.floor((rep.length - 1) / 2)] : null, bookedWeek: booked, bookedRange: leads.filter(function (x) { return on(x.bookedT); }).length, startedToday: leads.filter(function (x) { return x.ours && !x.magnet && on(x.firstT); }).length, unsorted: unsorted, leads: leads.length, repeats: HQ.dmRepeats(leads, R.from, R.to), stages: HQ.dmStages(leads), range: R, days: nDays };
+  };
+  /* Reply rate by opener (2 Dec 2026, Jordan: "when we send this message, we get this reply rate").
+     Openers started in [from, to] are grouped by wording (names, emoji, punctuation and case taken out; 60%+ the same
+     words = the same opener). Voice notes / videos are one group; chats whose first message isn't stored are "not loaded". */
+  HQ.dmOpeners = function (rows, from, to) {
+    var l = (rows || []).map(HQ.dmThread).filter(function (x) { return x.lead && x.ours && !x.magnet && !x.client && x.firstT != null && HQ.sydDay(x.firstT) >= from && HQ.sydDay(x.firstT) <= to; });
+    var groups = [], voice = { kind: 'voice', text: 'Voice note / video', list: [] }, unknown = { kind: 'unknown', text: 'First message not loaded yet', list: [] };
+    l.forEach(function (x) {
+      var t = x.opener;
+      if (t == null) { unknown.list.push(x); return; }
+      if (/^\[attachment\]$/.test(t.trim()) || !t.trim()) { voice.list.push(x); return; }
+      var nm = {}; String(x.name || '').toLowerCase().split(/[^\p{L}\p{N}]+/u).forEach(function (w) { if (w) nm[w] = 1; });
+      var set = {}; t.toLowerCase().replace(/[’']/g, '').split(/[^\p{L}\p{N}]+/u).forEach(function (w) { if (w && !nm[w]) set[w] = 1; });
+      var n = Object.keys(set).length;
+      var g = groups.filter(function (y) { var c = 0; Object.keys(set).forEach(function (w) { if (y.set[w]) c++; }); return n && c / (n + y.n - c) >= 0.6; })[0];
+      if (!g) { g = { kind: 'text', set: set, n: n, text: t, list: [] }; groups.push(g); }
+      g.list.push(x);
+    });
+    var fin = function (g) {
+      var sent = g.list.length, rep = g.list.filter(function (x) { return x.warm; }).length, last = g.list.reduce(function (m, x) { return Math.max(m, x.firstT); }, 0);
+      var newest = g.list.slice().sort(function (a, b) { return b.firstT - a.firstT; })[0];
+      return { kind: g.kind, text: g.kind === 'text' && newest ? newest.opener : g.text, sent: sent, replied: rep, rate: sent ? HQ.pct(rep, sent) : null,
+        booked: g.list.filter(function (x) { return x.bookedT || x.stageIdx >= HQ.STAGE_INDEX.booked; }).length, lastT: last, names: g.list.map(function (x) { return x.name; }) };
+    };
+    var out = groups.map(fin).concat(voice.list.length ? [fin(voice)] : []).sort(function (a, b) { return b.sent - a.sent || (b.rate || 0) - (a.rate || 0); });
+    var rep = l.filter(function (x) { return x.warm; }).length;
+    return { from: from, to: to, sent: l.length, replied: rep, rate: l.length ? HQ.pct(rep, l.length) : null, openers: out, unknown: unknown.list.length ? fin(unknown) : null };
   };
   // DMs started in [from, to], and how many of those people have answered
   HQ.dmFunnel = function (rows, from, to) {
