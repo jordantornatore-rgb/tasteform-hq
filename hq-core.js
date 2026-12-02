@@ -10,7 +10,7 @@
 (function (root) {
   'use strict';
   var HQ = {};
-  HQ.VERSION = '4.1.2';
+  HQ.VERSION = '4.1.3';
   HQ.TZ = 'Australia/Sydney';
 
   /* ---------- text + number formatting ---------- */
@@ -1086,7 +1086,7 @@
       leads: leads.headline, viewsPerLead: HQ.isNum(traffic.views.value) && leads.headline.value ? Math.round(traffic.views.value / leads.headline.value) : null,
       cac: U.cac, cacTarget: HQ.CAC_PLAN.target, adSpend: adsW ? Math.round(adsW.spend) : null,
       active: delivery.headline.value, left: delivery.churned.value, stayMonths: U.months, ltv: U.ltv, actual: U.actual, ratio: U.ratio, actualRatio: U.actualRatio,
-      cash: sales.headline.value
+      cash: sales.headline.value, cashNewie: !!(state.meta && state.meta.newie && (state.meta.newie.periods || []).length)
     };
     // churn = clients who left in the window ÷ clients at its start (active now + those who left); the plan's measure
     var act = delivery.headline.value, lft = delivery.churned.value;
