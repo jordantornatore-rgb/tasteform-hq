@@ -10,7 +10,7 @@
 (function (root) {
   'use strict';
   var HQ = {};
-  HQ.VERSION = '4.5.0';
+  HQ.VERSION = '4.5.1';
   HQ.TZ = 'Australia/Sydney';
 
   /* ---------- text + number formatting ---------- */
@@ -986,12 +986,12 @@
     var showNote = !G ? 'Needs GoHighLevel' : (G.unmarked ? G.unmarked + ' of ' + G.held + ' calls not marked showed / no-show in GHL' : (G.held ? null : 'No sales calls held in this window'));
     // a lead = an application (apply page or Typeform) or an instant-form lead from the ads, the same count the
     // Friday scorecard uses
-    var paidL = G ? G.paidLeads || 0 : 0, paidLP = GP ? GP.paidLeads || 0 : 0;
+    var AL = HQ.adLeads(state, ghl, R.from, R.to), ALP = HQ.adLeads(state, ghl, R.prevFrom, R.prevTo), paidL = AL.n, paidLP = ALP.n;
     // DMs we started and who answered: read from the messages (hq_dm), the one source for every page (2 Dec 2026)
     var DF = Array.isArray(state.hqDm) ? HQ.dmFunnel(state.hqDm, R.from, R.to) : null, DFP = DF && R.prevFrom ? HQ.dmFunnel(state.hqDm, R.prevFrom, R.prevTo) : null;
     var leads = {
-      headline: m(appsAll.length + paidL, appsPrev.length + paidLP, { label: 'leads', apps: appsAll.length, paid: paidL }),
-      paidLeads: m(G ? paidL : null, GP ? paidLP : null),
+      headline: m(appsAll.length + paidL, appsPrev.length + paidLP, { label: 'leads', apps: appsAll.length, paid: paidL, paidSrc: AL.src, paidInGhl: AL.inGhl }),
+      paidLeads: m(AL.src ? paidL : null, ALP.src ? paidLP : null, { src: AL.src, inGhl: AL.inGhl }),
       formViews: traffic.formViews,
       starts: m(apW.started, apP.started, { note: 'apply page; Typeform (barbershop QR) not counted' }),
       applications: m(appsAll.length, appsPrev.length, { bySource: bySrc, qualified: fitKnown.length ? fitYes : null, qualifiedOf: fitKnown.length }),
@@ -1108,7 +1108,7 @@
     // 13-week trends for the cards (Monday weeks, this week so far last)
     var allA = HQ.allApplications(state), sd = HQ.cashDays(state);
     simple.trend = {
-      leads: HQ.weekly(today, 13, function (a, b) { var g = HQ.ghlSum(ghl, a, b); return allA.filter(function (x) { return x.day >= a && x.day <= b; }).length + (g ? g.paidLeads || 0 : 0); }),
+      leads: HQ.weekly(today, 13, function (a, b) { var g = HQ.ghlSum(ghl, a, b); return allA.filter(function (x) { return x.day >= a && x.day <= b; }).length + HQ.adLeads(state, ghl, a, b).n; }),
       seen: HQ.weekly(today, 13, function (a, b) { var v = 0, any = false; dated.forEach(function (p) { if (p._day >= a && p._day <= b && HQ.isNum(p.views)) { v += p.views; any = true; } }); return any ? v : 0; }),
       cash: sd ? HQ.weekly(today, 13, function (a, b) { var t = 0; sd.forEach(function (r) { var d = r.date || r.id; if (d >= a && d <= b) t += +r.amount || 0; }); return Math.round(t); }) : null
     };
@@ -1276,6 +1276,11 @@
     });
     return o;
   };
+  HQ.adLeads = function (state, ghl, from, to) {
+    var a = HQ.adsSum(state && state.adsDaily, from, to), g = HQ.ghlSum(ghl, from, to);
+    if (a) return { n: a.results || 0, src: 'meta', inGhl: g ? g.paidLeads || 0 : null };
+    return { n: g ? g.paidLeads || 0 : 0, src: g ? 'ghl' : null, inGhl: g ? g.paidLeads || 0 : null };
+  };
   HQ.adsSum = function (adsDaily, from, to) {
     var o = { days: 0, spend: 0, impressions: 0, linkClicks: 0, results: 0 };
     (adsDaily || []).forEach(function (r) { var k = r.date || r.id; if (!HQ.isDayKey(k) || k < from || k > to) return; o.days++; ['spend', 'impressions', 'linkClicks', 'results'].forEach(function (f) { if (HQ.isNum(+r[f])) o[f] += +r[f]; }); });
@@ -1312,7 +1317,7 @@
     });
     // funnel-specific inputs
     out.story.inputs = { stories: stories.length, views: sumS('views'), linkTaps: sumS('linkClicks'), stickerTaps: sumS('stickerTaps'), replies: sumS('replies') };
-    out.paid_direct.inputs = { spend: ads ? ads.spend : null, clicks: ads ? ads.linkClicks : null, instantForms: g0 ? g0.paidLeads || 0 : null };
+    out.paid_direct.inputs = { spend: ads ? ads.spend : null, clicks: ads ? ads.linkClicks : null, instantForms: HQ.adLeads(state, ghl, R.from, R.to).n, instantFormsInGhl: g0 ? g0.paidLeads || 0 : null };
     out.paid_indirect.inputs = { spend: ads ? ads.spend : null };
     var paidClosed = (out.paid_direct.closed || 0) + (out.paid_indirect.closed || 0);
     out.paid_direct.inputs.costPerClient = ads && paidClosed ? Math.round(ads.spend / paidClosed) : null;
@@ -1394,7 +1399,7 @@
         var fit = a.filter(function (x) { return x.inMarket != null; });
         var mw = manual[ws] || {};
         var v = {
-          leads: a.length + (g ? g.paidLeads || 0 : 0),
+          leads: a.length + HQ.adLeads(state, ghl, ws, to).n,
           booked: g ? g.booked : null,
           showRate: g && (g.showed + g.noShow) ? HQ.pct(g.showed, g.showed + g.noShow) : null,
           sales: g && (g.closed || g.showed + g.noShow) ? g.closed : null,
@@ -1538,8 +1543,8 @@
       var listed = costMonth ? (+((costMonth.byFunnel || {})[k]) || 0) : null;
       var cost = listed == null && adSpend == null ? null : (listed || 0) + (adSpend || 0);
       var clients = G ? (g ? g.closed : 0) : null;
-      var leads = apps.filter(function (a) { return a.funnel === k; }).length + (k === 'paid_direct' && gAll ? gAll.paidLeads || 0 : 0);
-      if (paid && haveAds) leads = Math.max(leads, adLeads[k] || 0); // Meta's form fills + DM conversations, when GHL has fewer
+      // paid funnels: applications tagged to the funnel + what Meta delivered for its campaigns (HQ.adLeads rule)
+      var leads = apps.filter(function (a) { return a.funnel === k; }).length + (paid ? (haveAds ? adLeads[k] || 0 : (k === 'paid_direct' && gAll ? gAll.paidLeads || 0 : 0)) : 0);
       var booked = G ? (g ? g.booked : 0) : null, showed = g && (g.showed + g.noShow) ? g.showed : null;
       // rates: own numbers when the 90 days hold at least 5 of the step's denominator
       var q = r90 && r90[k] || null, l90 = apps90.filter(function (a) { return a.funnel === k; }).length;
@@ -1599,7 +1604,7 @@
     var fin = function (n) {
       var t = n.t; t.spend = Math.round(t.spend * 100) / 100;
       var per = function (x) { return x ? Math.round(t.spend / x * 100) / 100 : null; };
-      /* Meta counts every form fill and DM conversation started; GHL only tags some */ t.leadsBest = Math.max(t.leads, t.results); n.cpl = per(t.leadsBest); n.cpb = per(t.booked); n.cps = per(t.showed); n.cac = per(t.clients);
+      /* Meta counts every form fill and DM conversation started; GHL only tags some */ t.leadsBest = t.spend > 0 || t.results ? t.results : t.leads; n.cpl = per(t.leadsBest); n.cpb = per(t.booked); n.cps = per(t.showed); n.cac = per(t.clients);
       n.ctr = t.impressions ? Math.round(t.linkClicks / t.impressions * 10000) / 100 : null;
       n.kids = n.kids.filter(function (k) { return k.t.spend > 0 || k.t.leads || k.t.booked || k.t.clients; });
       n.kids.forEach(fin); n.kids.sort(function (a, b) { return b.t.spend - a.t.spend || b.t.leads - a.t.leads; });

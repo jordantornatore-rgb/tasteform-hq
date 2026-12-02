@@ -2553,7 +2553,7 @@ button.ov-c{cursor:pointer;} button.ov-c:hover{border-color:var(--border-strong)
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="hq-core.js?v=4.5.0"></script>
+<script src="hq-core.js?v=4.5.1"></script>
 <script>
 /* ---------- auth (Supabase) ---------- */
 (function(){
@@ -6597,7 +6597,7 @@ button.ov-c{cursor:pointer;} button.ov-c:hover{border-color:var(--border-strong)
       conv('view → start', L.rates.viewToStart)+
       step('Form starts', L.starts, L.starts.note)+
       conv('start → apply', L.rates.startToApply, FT.startToApply)+
-      step('Applications', L.applications, null, src.concat([['Qualified', L.applications.qualified==null?'not marked yet':num(L.applications.qualified)+' of '+num(L.applications.qualifiedOf)], ['Before', L.applications.prev==null?'–':num(L.applications.prev)], ['Plus ad instant-form leads (counted on Home and the Scorecard)', L.paidLeads&&L.paidLeads.value!=null?num(L.paidLeads.value):'–']]))+
+      step('Applications', L.applications, null, src.concat([['Qualified', L.applications.qualified==null?'not marked yet':num(L.applications.qualified)+' of '+num(L.applications.qualifiedOf)], ['Before', L.applications.prev==null?'–':num(L.applications.prev)], ['Plus leads from ads (Meta: form fills + chats started; counted on Overview and the Scorecard)', L.paidLeads&&L.paidLeads.value!=null?num(L.paidLeads.value)+(L.paidLeads.inGhl!=null&&L.paidLeads.src==='meta'?' · '+num(L.paidLeads.inGhl)+' in GHL’s ad pipeline':''):'–']]))+
       conv('apply → booked', L.rates.applyToBooked, FT.applyToBooked)+
       step('Booked calls', L.booked, L.booked.note||'GoHighLevel sales calendar · booked in this window', [['Calls held in this window', L.booked.held==null?'–':num(L.booked.held)], ['Calls in the next 7 days', L.booked.upcoming7==null?'–':num(L.booked.upcoming7)], ['Before', L.booked.prev==null?'–':num(L.booked.prev)], ['Cost per booked call', '<span class="pl-blank">needs ad spend</span>']].concat(DM_SCAN_OK&&L.booked.fromDms!=null?[['From DMs', num(L.booked.fromDms)]]:[]))+
       conv('show-up rate', L.rates.showRate, FT.showRate)+
@@ -6817,7 +6817,7 @@ button.ov-c{cursor:pointer;} button.ov-c:hover{border-color:var(--border-strong)
     if(k==='story') h += step('Story views', I.views, I.stories+' '+HQ.plural(I.stories,'story','stories')+' posted · '+R.label, [['Link sticker taps', I.linkTaps==null?'–':num(I.linkTaps)], ['Sticker taps', I.stickerTaps==null?'–':num(I.stickerTaps)], ['Replies', I.replies==null?'–':num(I.replies)]])+conv('view → opened form', x.opened, I.views);
     if(k==='bio'){ var T = F.traffic; h += step('Profile visits', T.profileVisits.value, T.profileVisits.value==null?'Instagram gives 7 and 30-day totals only':'Instagram · '+R.label, [['Link taps', T.linkTaps.value==null?'–':num(T.linkTaps.value)]])+conv('visit → opened form', x.opened, T.profileVisits.value); }
     if(k==='paid_direct') h += step('Ad spend', I.spend, I.spend==null?'Meta Ads not connected':'all campaigns · '+R.label, [['Link clicks', I.clicks==null?'–':num(I.clicks)], ['Cost per client', I.costPerClient==null?'–':esc(HQ.money(I.costPerClient))+' (plan: $250 max)']], 'money')+
-      step('Instant-form leads', I.instantForms, 'GoHighLevel ad pipelines (Fast Track: instant form → DM → setter)');
+      step('Leads from ads', I.instantForms, 'Meta: form fills + chats started'+(I.instantFormsInGhl!=null?' · '+num(I.instantFormsInGhl)+' in GHL’s ad pipeline':''));
     if(k==='paid_indirect') h += '<div class="pl-step"><div class="row"><span class="tt">Free training → emails → VSL</span><span class="vv"><span class="pl-blank">–</span></span></div><div class="src">Compounding Track gets built in Q2 2027. Ads that send people to the training or VSL use the "Paid · indirect" link from Funnel links.</div></div>';
     h += step('Opened the apply form', x.opened, 'apply page'+(k==='bio'||k==='all'?' + Typeform':'')+' · '+R.label)+
       conv('apply page: opened → started', x.started, x.openedApply)+
