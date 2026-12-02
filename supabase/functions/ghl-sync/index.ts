@@ -120,6 +120,11 @@ async function run() {
   };
   // deno-lint-ignore no-explicit-any
   const pendingEvents: any[] = [];
+  // meta/adAttribution: hand-set facts for sales entered in GHL after the fact.
+  //   closedOn = { contactId: 'YYYY-MM-DD' } real close day; bookedOn = { contactId: 'YYYY-MM-DD' } real booking day
+  // deno-lint-ignore no-explicit-any
+  const attrMeta: any = (await sb.from("meta").select("data").eq("id", "adAttribution").maybeSingle()).data?.data || {};
+  const closedOn: Record<string, string> = attrMeta.closedOn || {}, bookedOn: Record<string, string> = attrMeta.bookedOn || {};
 
   // --- sales calls
   // deno-lint-ignore no-explicit-any
@@ -135,7 +140,7 @@ async function run() {
       for (const x of evs) {
         if (x.deleted) continue;
         const st = String(x.appointmentStatus || "").toLowerCase();
-        const start = ms(x.startTime), added = ms(x.dateAdded);
+        const start = ms(x.startTime), added = x.contactId && bookedOn[x.contactId] ? Date.parse(bookedOn[x.contactId] + "T12:00:00+11:00") : ms(x.dateAdded);
         if (start == null || start < s || start >= e) continue; // each event counted once
         pendingEvents.push({ contactId: x.contactId, added, start, st });
         if (added != null) d(sydDay(added)).booked++;
@@ -175,15 +180,28 @@ async function run() {
     const at: any[] = Object.values(o.attributions || {}); const a = at.find((x) => x && x.utmAdId) || at.find((x) => x && x.utmCampaignId) || {};
     adLead.set(o.contactId, { t: created, c: a.utmCampaignId || null, a: a.utmAdId || null, cn: a.utmCampaign || null, sn: a.utmMedium || null, an: a.utmContent || null });
   }
+  // Hand-set ad attribution (meta/adAttribution.contacts = { contactId: { c, a, cn, sn, an, lead } }) for leads Meta couldn't tag,
+  // e.g. someone who rang straight from an ad. Fills in the campaign / ad and the real lead day when GHL has none.
+  {
+    const ov = attrMeta.contacts || {};
+    for (const cid of Object.keys(ov)) {
+      const x = ov[cid] || {}, prev = adLead.get(cid);
+      const t = x.lead ? Date.parse(x.lead + "T12:00:00+11:00") : (prev ? prev.t : NaN); if (isNaN(t)) continue;
+      if (prev && prev.a) continue;
+      adLead.set(cid, { t, c: x.c || null, a: x.a || null, cn: x.cn || null, sn: x.sn || null, an: x.an || null });
+    }
+  }
   for (const o of opps) if (o.contactId) { const p = pipeName[o.pipelineId] || ""; if (!contactPipe.has(o.contactId) || /ad form|paid lead/i.test(p)) contactPipe.set(o.contactId, p); }
   for (const o of opps) {
     const pname = pipeName[o.pipelineId] || "", sname = stageName[o.pipelineStageId] || "";
     const created = ms(o.createdAt), moved = ms(o.lastStageChangeAt) ?? ms(o.lastStatusChangeAt);
     if (!/cookbook/i.test(pname) && (CLOSED(sname) || o.status === "won") && moved != null) {
-      const day = d(sydDay(moved)); day.closed++;
-      if (o.contactId && (!closedAt.has(o.contactId) || moved < closedAt.get(o.contactId)!)) closedAt.set(o.contactId, moved);
-      fd(sydDay(moved), funnelForContact(o.contact || (await contactOf(o.contactId)), o.contactId)).closed++;
-      if (created != null && moved >= created) { day.closeDaysSum += (moved - created) / 86400000; day.closeDaysN++; }
+      const fixed = o.contactId && closedOn[o.contactId] ? Date.parse(closedOn[o.contactId] + "T12:00:00+11:00") : NaN;
+      const when = isNaN(fixed) ? moved : fixed;
+      const day = d(sydDay(when)); day.closed++;
+      if (o.contactId && (!closedAt.has(o.contactId) || when < closedAt.get(o.contactId)!)) closedAt.set(o.contactId, when);
+      fd(sydDay(when), funnelForContact(o.contact || (await contactOf(o.contactId)), o.contactId)).closed++;
+      if (created != null && when >= created) { day.closeDaysSum += (when - created) / 86400000; day.closeDaysN++; }
     }
     if (/ad form|paid lead/i.test(pname) && created != null) d(sydDay(created)).paidLeads++;
     if (igPipe && o.pipelineId === igPipe.id) {
