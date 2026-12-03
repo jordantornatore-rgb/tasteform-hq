@@ -73,6 +73,8 @@ const clean = t => !/\bNaN\b|undefined|\[object|null\b/.test(t);
     check(L + 'hero says it was pulled + versions show their hooks', () => assert.ok(/It was pulled/.test(hero) && /First hook line/.test(hero) && /Third hook line/.test(hero), hero));
     check(L + 'default: no trials', () => assert.ok(/Post v9 · /.test(hero) && /No trials\. Goes to/.test(hero)));
     const shut = await page.$$eval('#ceSheet .ce-sec', l => l.filter(d => d.open).length); check(L + 'details folded', () => assert.strictEqual(shut, 0));
+    await page.click('.ce-hero [data-ce-edit="sound"]'); await page.waitForTimeout(150); const se = await page.$('#ceSheet [data-ce-editor="sound"]'); check(L + 'music button on top opens the song picker', () => assert.ok(se));
+    await openReel(page, 'pulled');
     await page.click('[data-ce-pickv="v10"]'); await page.selectOption('[data-ce-pickday]', '2026-12-02'); await page.selectOption('[data-ce-picktime]', '19:00');
     const btn = await page.innerText('[data-ce-postver]'); check(L + 'button names version and time', () => assert.ok(/^Post v10 · Wed 2 Dec 7:00pm$/i.test(btn.trim()), btn));
     const src = await page.getAttribute('.ce-hero video', 'src'); check(L + 'video is v10', () => assert.ok(/v10\.mp4/.test(src)));
