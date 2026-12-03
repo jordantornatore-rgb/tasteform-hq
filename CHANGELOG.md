@@ -1,5 +1,9 @@
 # Changelog
 
+## 4.6.0 — 3 Dec 2026 (Leads to follow up)
+
+- **Leads → To follow up**: everyone you've promised to come back to, with the context and a date and time. Grouped Due now / This week / Later, overdue in red, a badge for what's due. Add someone with name, phone, when and context; **Done** and **+1 week** on each. Rows from GHL link to the contact. Admin only. Table `hq_followups` (migration `20261203_hq_followups.sql`). Tests: `node tests/followups.test.js`.
+
 ## 3.25.0 — 30 Nov 2026 (Content Engine, clean pass)
 
 - **Plan** is the new first tab: Ready for you, the next 10 days (Film / Edit / Post, reels and YouTube), and a No day yet list. Empty slots are hidden until asked for. Library, This week, Performance, Scanner and Lead magnets moved under More.
